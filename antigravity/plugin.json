@@ -1,0 +1,7 @@
+{
+  "name": "pstack",
+  "version": "0.9.177-budget.1",
+  "description": "Opt-in, budget-streamlined Antigravity port of Lauren Tan's pstack (based on michael-denyer/pstack-claude v0.9.177). Omits plugin agents/ (no 4x custom-agent billing) and always-on rules/ (0 tokens until invoked), using Neon High (pro) / Neon Low (flash) / Hydrogen Medium (flash_lite) parity.",
+  "author": "Local Budget Fork (based on Michael Denyer / Lauren Tan)",
+  "repository": "https://github.com/michael-denyer/pstack-claude"
+}

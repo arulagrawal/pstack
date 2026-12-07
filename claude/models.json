@@ -1,0 +1,116 @@
+{
+  "version": "0.9.177-budget.1",
+  "upstreamVersion": "0.9.177",
+  "defaultTier": "tier-a",
+  "claude": {
+    "available": ["opus", "sonnet", "haiku"],
+    "efforts": ["low", "medium", "high", "xhigh", "max"],
+    "defaultEffort": "medium",
+    "forbidden": ["fable", "-fast"],
+    "tiers": {
+      "tier-a": {
+        "label": "Tier A — Balanced Frontier (Default, $40-60/mo subscriptions)",
+        "defaultEffort": "medium",
+        "roles": {
+          "feature, refactoring": "sonnet @medium",
+          "bug-fix": "opus @medium",
+          "perf-issue": "opus @medium",
+          "hillclimb": "opus @medium",
+          "judgment and prose": "sonnet @medium",
+          "strongest judgment": "opus @high",
+          "arena runners": ["opus @medium", "sonnet @high"],
+          "arena cross-judge pool": ["sonnet @medium"],
+          "swarm workers": "haiku @low",
+          "interrogate reviewers": ["sonnet @medium"],
+          "thermos reviewers": "sonnet @medium",
+          "no-comments reviewer": "sonnet @low"
+        }
+      },
+      "tier-b": {
+        "label": "Tier B — Aggressive Quota-Saver (Best for $20 Pro / tight rolling windows)",
+        "defaultEffort": "medium",
+        "roles": {
+          "feature, refactoring": "sonnet @medium",
+          "bug-fix": "sonnet @medium",
+          "perf-issue": "sonnet @medium",
+          "hillclimb": "sonnet @medium",
+          "judgment and prose": "sonnet @medium",
+          "strongest judgment": "opus @medium",
+          "arena runners": ["opus @medium", "sonnet @medium"],
+          "arena cross-judge pool": ["sonnet @medium"],
+          "swarm workers": "haiku @low",
+          "interrogate reviewers": ["sonnet @medium"],
+          "thermos reviewers": "sonnet @medium",
+          "no-comments reviewer": "haiku @low"
+        }
+      }
+    }
+  },
+  "antigravity": {
+    "available": ["inherit", "pro", "flash", "flash_lite"],
+    "parity": {
+      "pro": {
+        "sessionModel": "Gemini 4 Neon (High)",
+        "claudeEquivalent": "opus @medium / opus @high"
+      },
+      "flash": {
+        "sessionModel": "Gemini 4 Neon (Low)",
+        "claudeEquivalent": "sonnet @medium"
+      },
+      "flash_lite": {
+        "sessionModel": "Gemini 4 Hydrogen (Medium)",
+        "claudeEquivalent": "below sonnet @medium (sonnet @low, haiku @low)"
+      }
+    },
+    "tiers": {
+      "tier-a": {
+        "label": "Tier A — Balanced Frontier (Neon High = opus @medium, Neon Low = sonnet @medium, Hydrogen Medium below)",
+        "roles": {
+          "feature, refactoring": "flash",
+          "bug-fix": "pro",
+          "perf-issue": "pro",
+          "hillclimb": "pro",
+          "judgment and prose": "flash",
+          "strongest judgment": "pro",
+          "arena runners": ["pro", "flash"],
+          "arena cross-judge pool": ["flash"],
+          "swarm workers": "flash_lite",
+          "interrogate reviewers": ["flash"],
+          "thermos reviewers": "flash",
+          "no-comments reviewer": "flash_lite"
+        }
+      },
+      "tier-b": {
+        "label": "Tier B — Aggressive Quota-Saver (Neon Low default for bug-fix/perf/hillclimb, Neon High for strongest judgment / arena)",
+        "roles": {
+          "feature, refactoring": "flash",
+          "bug-fix": "flash",
+          "perf-issue": "flash",
+          "hillclimb": "flash",
+          "judgment and prose": "flash",
+          "strongest judgment": "pro",
+          "arena runners": ["pro", "flash"],
+          "arena cross-judge pool": ["flash"],
+          "swarm workers": "flash_lite",
+          "interrogate reviewers": ["flash"],
+          "thermos reviewers": "flash",
+          "no-comments reviewer": "flash_lite"
+        }
+      }
+    }
+  },
+  "roles": [
+    { "role": "feature, refactoring", "skill": "poteto-mode", "panel": false },
+    { "role": "bug-fix", "skill": "poteto-mode", "panel": false },
+    { "role": "perf-issue", "skill": "poteto-mode", "panel": false },
+    { "role": "hillclimb", "skill": "poteto-mode", "panel": false },
+    { "role": "judgment and prose", "skill": "poteto-mode", "panel": false },
+    { "role": "strongest judgment", "skill": "poteto-mode", "panel": false },
+    { "role": "arena runners", "skill": "arena", "panel": true },
+    { "role": "arena cross-judge pool", "skill": "arena", "panel": true },
+    { "role": "swarm workers", "skill": "swarm", "panel": false },
+    { "role": "interrogate reviewers", "skill": "interrogate", "panel": true },
+    { "role": "thermos reviewers", "skill": "thermos", "panel": false },
+    { "role": "no-comments reviewer", "skill": "no-comments", "panel": false }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "pstack",
+  "displayName": "pstack (Budget-Streamlined Claude Code)",
+  "version": "0.9.177-budget.1",
+  "description": "Budget-streamlined Claude Code port of Lauren Tan's pstack (based on michael-denyer/pstack-claude v0.9.177). Preserves playbooks, 24 principles, single-pass architect, and deterministic verification with Tier A Balanced Frontier defaults ($40-60/mo subscriptions).",
+  "author": {
+    "name": "Local Budget Fork (based on Michael Denyer / Lauren Tan)",
+    "url": "https://github.com/michael-denyer/pstack-claude"
+  },
+  "homepage": "https://github.com/michael-denyer/pstack-claude",
+  "license": "MIT",
+  "keywords": [
+    "pstack",
+    "poteto-mode",
+    "claude-code",
+    "budget",
+    "skills",
+    "principles",
+    "verification"
+  ]
+}
