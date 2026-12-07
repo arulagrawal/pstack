@@ -1,0 +1,39 @@
+{
+  "name": "pstack",
+  "private": true,
+  "version": "0.9.177-budget.1",
+  "description": "Opt-in, budget-streamlined Pi package of Lauren Tan's pstack (based on michael-denyer/pstack-claude v0.9.177). Preserves playbooks, 24 principles, single-pass architect, deterministic verification, and the native Pi subagent/wakeup extension with Tier A Balanced Frontier defaults.",
+  "author": {
+    "name": "Local Budget Fork (based on Michael Denyer / Lauren Tan)",
+    "url": "https://github.com/michael-denyer/pstack-claude"
+  },
+  "homepage": "https://github.com/michael-denyer/pstack-claude",
+  "license": "MIT",
+  "keywords": [
+    "pi-package",
+    "pstack",
+    "poteto-mode",
+    "budget",
+    "skills",
+    "principles",
+    "verification",
+    "subagents"
+  ],
+  "pi": {
+    "skills": [
+      "./skills"
+    ],
+    "extensions": [
+      "./pi/index.ts"
+    ]
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*",
+    "typebox": "*"
+  },
+  "peerDependenciesMeta": {
+    "@earendil-works/pi-coding-agent": {
+      "optional": true
+    }
+  }
+}
