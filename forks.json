@@ -1,0 +1,89 @@
+{
+  "base": {
+    "repository": "https://github.com/michael-denyer/pstack-claude",
+    "version": "0.9.177",
+    "commit": "12c312016126ccb7243fb2e8103580ffbb1e0dde"
+  },
+  "forks": {
+    "models.json": {
+      "kind": "budget-policy",
+      "why": "Replaces 4-runner fable panels and opus-everywhere defaults with Tier A Balanced Frontier defaults (opus @medium for bug-fix/perf/hillclimb, sonnet @medium for feature/refactor/prose/thermos, sonnet @low for no-comments, haiku @low for swarm, 2-arm arena, default effort medium, zero fable, zero -fast), adds optional Tier B profile, and encodes Antigravity 3-band parity (Neon High=pro, Neon Low=flash, Hydrogen Medium=flash_lite)."
+    },
+    "shared/agents/poteto-agent.md": {
+      "kind": "budget-policy",
+      "why": "Updates delegate description from fresh-by-default on retries to warm-worker reuse for fix rounds 1-2 under ~120k tokens."
+    },
+    "shared/hooks/session-start.sh": {
+      "kind": "budget-policy",
+      "why": "Narrows SessionStart hook dispatcher to claude and agy only and emits zero context (empty stdout / {}) when session hook: off, keeping pstack strictly opt-in per session."
+    },
+    "shared/hooks/session-start-context.md": {
+      "kind": "budget-policy",
+      "why": "Embeds the Tier 0-3 complexity gate and 5 budget guardrails into Claude Code's lean session-start routing context."
+    },
+    "shared/hooks/session-start-agy.md": {
+      "kind": "budget-policy",
+      "why": "Embeds the Tier 0-3 complexity gate, 5 budget guardrails, and Neon High/Neon Low/Hydrogen Medium parity into Antigravity's opt-in session-start context."
+    },
+    "shared/skills/poteto-mode/SKILL.md": {
+      "kind": "budget-policy",
+      "why": "Adds Budget Guardrails and Complexity Gate (Tier 0-3), defaults <8-file single-subsystem tasks to one warm thread, switches retry delegation to warm-worker reuse for rounds 1-2, removes automatic interrogate routing, caps everyday effort at medium, forbids /fast and -fast, and stamps Tier A models."
+    },
+    "shared/skills/poteto-mode/playbooks/feature.md": {
+      "kind": "budget-policy",
+      "why": "Allows warm single-thread execution for <8-file single-subsystem features with inline throughput justification, removes automatic arena escalation on multiple shapes, and replaces automatic interrogate with deterministic verification plus single-pass diff self-audit."
+    },
+    "shared/skills/poteto-mode/playbooks/bug-fix.md": {
+      "kind": "budget-policy",
+      "why": "Defaults <8-file single-subsystem bugs to warm single-thread execution (keeping repro-first, root-cause tracing, and failing-test-first intact), removes automatic interrogate fan-out, and escalates to fresh delegate / high effort only after 2 failed fixes with Attack the Premise."
+    },
+    "shared/skills/poteto-mode/playbooks/refactoring.md": {
+      "kind": "budget-policy",
+      "why": "Allows warm single-thread execution for <8-file single-subsystem refactors while preserving behavior-pinning, subtraction-first, and real-artifact equivalence proof."
+    },
+    "shared/skills/poteto-mode/playbooks/autopilot-full.md": {
+      "kind": "budget-policy",
+      "why": "Adds human-in-the-loop Budget Gate requiring explicit approval, turn cap, and pass/fail predicate, and replaces multi-agent verification swarms with a single sequential deterministic verifier."
+    },
+    "shared/skills/poteto-mode/playbooks/autopilot-stack.md": {
+      "kind": "budget-policy",
+      "why": "Adds human-in-the-loop Budget Gate requiring explicit approval and hard iteration cap before running multi-PR restack automation."
+    },
+    "shared/skills/poteto-mode/playbooks/autonomous-run.md": {
+      "kind": "budget-policy",
+      "why": "Requires explicit human approval, a hard turn/iteration cap, and a concrete pass/fail check before invoking any autonomous loop."
+    },
+    "shared/skills/architect/SKILL.md": {
+      "kind": "budget-policy",
+      "why": "Replaces automatic escalation to /arena with concise single-pass two-sketch comparison on the lead model, gating /arena strictly to explicit user approval on Tier 3 one-way doors."
+    },
+    "shared/skills/arena/SKILL.md": {
+      "kind": "budget-policy",
+      "why": "Gates /arena to explicitly approved Tier 3 one-way doors, caps default runners at 2 (dropping fable and 4-arm default), and makes Phase C cross-judge opt-in so parent or human judges by default."
+    },
+    "shared/skills/interrogate/SKILL.md": {
+      "kind": "budget-policy",
+      "why": "Marks /interrogate manual-only (never auto-routed) and defaults to 1 focused adversary (sonnet @medium / flash) instead of a 4-model panel."
+    },
+    "shared/skills/swarm/SKILL.md": {
+      "kind": "budget-policy",
+      "why": "Bans verification swarms (use 1 sequential worker + deterministic verify script) and scopes default /swarm to read-only multi-package audits on haiku @low / flash_lite."
+    },
+    "shared/skills/setup-pstack/SKILL.md": {
+      "kind": "budget-policy",
+      "why": "Trims setup flow to Claude Code and Antigravity, defaults to Tier A Balanced Frontier (with Tier B option), default effort medium, panel vendors: any, zero fable, and zero -fast."
+    },
+    "shared/skills/setup-pstack/references/runtimes.md": {
+      "kind": "harness-trim",
+      "why": "Trims runtime table and instructions to Claude Code and Antigravity only, documenting Antigravity's Neon High/Neon Low/Hydrogen Medium parity."
+    },
+    "shared/skills/poteto-mode/references/agy-tools.md": {
+      "kind": "budget-policy",
+      "why": "Documents Antigravity's 3-band model parity (Neon High=pro, Neon Low=flash, Hydrogen Medium=flash_lite), /model guidance for single-thread tasks, warm-worker reuse via send_message, bundled rules/AGENTS.md, and 4x custom-agent billing protection."
+    },
+    "shared/skills/poteto-help/SKILL.md": {
+      "kind": "harness-trim",
+      "why": "Removes broken links to stripped Codex and Pi platform mappings and points at Claude Code and Antigravity."
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "pstack-budget",
+  "owner": {
+    "name": "Local Budget Fork (based on michael-denyer/pstack-claude)",
+    "url": "https://github.com/michael-denyer/pstack-claude"
+  },
+  "description": "Budget-streamlined Claude Code port of Lauren Tan's pstack (Tier A Balanced Frontier defaults, 5 budget guardrails, 4-tier complexity gate, zero -fast, zero fable).",
+  "plugins": [
+    {
+      "name": "pstack",
+      "source": "./claude",
+      "description": "Budget-streamlined pstack for Claude Code ($40-60/mo subscriptions). Preserves playbooks, 24 principles, single-pass architect, and deterministic verification while removing multi-agent fan-out and -fast tax.",
+      "version": "0.9.177-budget.1"
+    }
+  ]
+}
