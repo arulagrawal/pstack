@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Deterministic builder for budget-streamlined pstack (Claude Code + Antigravity).
+"""Deterministic builder for budget-streamlined pstack (Claude Code + Antigravity + Pi).
 
 Reads single sources of truth (`models.json`, `shared/`) and materializes:
   - `claude/`       Native Claude Code plugin (agents, opt-in hook, Claude-clean skills)
   - `antigravity/`  Native Antigravity (`agy`) plugin (NO agents/, NO always-on rules/, opt-in root hooks.json, Agy skills + active-models.md)
+  - `pi/`           Native Pi (`pi`) package (TypeScript extension, agents, opt-in mandate, Pi-clean skills + pi-tools.md, Pi-schema models.json)
   - `configs/`      Ready-to-install Tier A (default) and Tier B override sheets (`session hook: off` by default)
 
 Usage:
@@ -43,6 +44,11 @@ Antigravity's `invoke_subagent` `Model` parameter accepts only `inherit`, `pro`,
 - **Gemini 4 Hydrogen (Medium)** ↔ below `sonnet @medium` (`sonnet @low`, `haiku @low`) → `flash_lite`
 
 Pick the matching session model with `/model` for single-thread (`<8`-file) work; `SessionStart` injects saved role tiers from `~/.gemini/config/pstack-models.md` for subagent calls.
+"""
+
+PI_EFFORT_SECTION = """## Reasoning effort
+
+A role value in `pstack-models.md` may carry a reasoning effort after its model, as in `opus @medium`. Valid Pi levels (passed via `--thinking`): `low`, `medium`, `high`, `xhigh`, `max`. Values without `@` inherit `default effort` (Tier A default: `medium`). Cap everyday work at `medium`; escalate to `high` strictly for stubborn bugs (after 2 failed fixes) or approved Tier 3 one-way doors. Never append `-fast` or default to `fable`, `xhigh`, or `max`. Pass the stripped family alias (or `provider/id`) to the `agent` tool's `model` parameter and the level to `effort`.
 """
 
 
@@ -120,6 +126,61 @@ def render_agy_models_section(models: dict, skill: str) -> str:
     for role in roles:
         lines.append(f"- {role}: {describe_tier(tier['roles'][role])}")
     return "\n".join(lines) + "\n"
+
+
+def render_pi_models_section(models: dict, skill: str) -> str:
+    tier = models["claude"]["tiers"][models["defaultTier"]]
+    roles = [r["role"] for r in models["roles"] if r["skill"] == skill]
+    if skill == "setup-pstack":
+        avail = ", ".join(f"`{m}`" for m in models["claude"]["available"])
+        efforts = ", ".join(f"`{e}`" for e in models["claude"]["efforts"])
+        arena = fmt_code_value(tier["roles"]["arena runners"])
+        return (
+            "## Models\n\n"
+            "Stamped from `models.json` (`python3 scripts/build.py`). Pi Tier A Balanced Frontier defaults (zero `fable`, zero `-fast`):\n\n"
+            f"- Available family aliases: {avail} (remappable per provider via `pi models:` in `${{PI_CODING_AGENT_DIR:-~/.pi/agent}}/pstack-models.md`)\n"
+            f"- Default gated arena runners (Tier 3 only): {arena}\n"
+            f"- Reasoning effort levels: {efforts}\n"
+            f"- Default reasoning effort: `{tier['defaultEffort']}`\n"
+            "- Everyday coding default: `sonnet @medium` (`opus @medium` for `bug-fix`, `perf-issue`, `hillclimb`)\n"
+        )
+    lines = [
+        "## Models",
+        "",
+        "Pi role defaults stamped from `models.json` (Tier A Balanced Frontier; edit `models.json` and rerun `python3 scripts/build.py`). A matching line in `${PI_CODING_AGENT_DIR:-~/.pi/agent}/pstack-models.md` (or `.claude/pstack-models.md` at the repo root) overrides each at runtime; remap family aliases with `pi models:`.",
+        "",
+    ]
+    for role in roles:
+        lines.append(f"- {role}: {fmt_code_value(tier['roles'][role])}")
+    return "\n".join(lines) + "\n"
+
+
+def render_pi_sheet(models: dict, tier_key: str) -> str:
+    tier = models["claude"]["tiers"][tier_key]
+    role_lines = "\n".join(
+        f"{r['role']}: {fmt_value(tier['roles'][r['role']])}"
+        for r in models["roles"]
+    )
+    return f"""# pstack model configuration (Pi) — {tier['label']}
+
+Per-role model overrides for opt-in, budget-streamlined Pi pstack ($40-60/mo subscriptions).
+Never toggle `/fast` or append `-fast`. Never default to `fable`.
+Delete any line to fall back to the skill default.
+`panel vendors: any` allows single-entry manual review/judge roles to pass sheet validation cleanly.
+`session hook: off` keeps pstack strictly opt-in per session (the Pi extension drops the automatic routing mandate until you invoke `/skill:poteto-mode`; change to `on` for automatic routing).
+
+# Optional Pi extension settings (uncomment as needed):
+# pi models: opus=<provider/id>, sonnet=<provider/id>, haiku=<provider/id>
+# pi ask tool: off
+# pi agent tools: off
+# pi agent host: hc
+
+{role_lines}
+
+panel vendors: any
+default effort: {tier['defaultEffort']}
+session hook: off
+"""
 
 
 def replace_section(text: str, heading: str, replacement: str) -> str:
@@ -260,9 +321,10 @@ def build_claude(out: Path, models: dict) -> None:
     shutil.copytree(REPO / "shared" / "skills", skills_dir)
     stamp_portable_assets(skills_dir)
 
-    agy_tools = skills_dir / "poteto-mode" / "references" / "agy-tools.md"
-    if agy_tools.exists():
-        agy_tools.unlink()
+    for unneeded in ("agy-tools.md", "pi-tools.md"):
+        p = skills_dir / "poteto-mode" / "references" / unneeded
+        if p.exists():
+            p.unlink()
 
     # Strip Antigravity preambles across all Claude skills
     for md in skills_dir.rglob("*.md"):
@@ -353,10 +415,14 @@ def build_antigravity(out: Path, models: dict) -> None:
         shutil.copy2(REPO / "shared" / "hooks" / fname, hooks_dir / fname)
     os.chmod(hooks_dir / "session-start.sh", 0o755)
 
-    # Skills (keep agy-tools.md, add readable active-models.md, stamp Antigravity 3-band models)
+    # Skills (keep agy-tools.md, strip pi-tools.md, add readable active-models.md, stamp Antigravity 3-band models)
     skills_dir = agy_dir / "skills"
     shutil.copytree(REPO / "shared" / "skills", skills_dir)
     stamp_portable_assets(skills_dir)
+
+    pi_tools = skills_dir / "poteto-mode" / "references" / "pi-tools.md"
+    if pi_tools.exists():
+        pi_tools.unlink()
 
     (skills_dir / "poteto-mode" / "references" / "active-models.md").write_text(
         render_agy_sheet(models, models["defaultTier"])
@@ -376,17 +442,135 @@ def build_antigravity(out: Path, models: dict) -> None:
     assert not (agy_dir / "rules").exists(), "antigravity/ MUST NOT contain always-on rules/"
 
 
+def build_pi(out: Path, models: dict) -> None:
+    pi_dir = out / "pi"
+    pi_dir.mkdir(parents=True, exist_ok=True)
+
+    # Native Pi package manifest
+    package_json = {
+        "name": "pstack",
+        "private": True,
+        "version": models["version"],
+        "description": "Opt-in, budget-streamlined Pi package of Lauren Tan's pstack (based on michael-denyer/pstack-claude v0.9.177). Preserves playbooks, 24 principles, single-pass architect, deterministic verification, and the native Pi subagent/wakeup extension with Tier A Balanced Frontier defaults.",
+        "author": {
+            "name": "Local Budget Fork (based on Michael Denyer / Lauren Tan)",
+            "url": "https://github.com/michael-denyer/pstack-claude",
+        },
+        "homepage": "https://github.com/michael-denyer/pstack-claude",
+        "license": "MIT",
+        "keywords": [
+            "pi-package",
+            "pstack",
+            "poteto-mode",
+            "budget",
+            "skills",
+            "principles",
+            "verification",
+            "subagents",
+        ],
+        "pi": {
+            "skills": ["./skills"],
+            "extensions": ["./pi/index.ts"],
+        },
+        "peerDependencies": {
+            "@earendil-works/pi-coding-agent": "*",
+            "typebox": "*",
+        },
+        "peerDependenciesMeta": {
+            "@earendil-works/pi-coding-agent": {
+                "optional": True,
+            }
+        },
+    }
+    (pi_dir / "package.json").write_text(json.dumps(package_json, indent=2) + "\n")
+
+    # Extension sources, agents, opt-in session-start mandate, LICENSE
+    shutil.copytree(REPO / "shared" / "pi", pi_dir / "pi")
+    shutil.copytree(REPO / "shared" / "agents", pi_dir / "agents")
+    hooks_dir = pi_dir / "hooks"
+    hooks_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(
+        REPO / "shared" / "hooks" / "session-start-context.md",
+        hooks_dir / "session-start-context.md",
+    )
+    shutil.copy2(REPO / "LICENSE", pi_dir / "LICENSE")
+
+    # Pi-schema models.json validated by pi/config.ts
+    pi_models_json = {
+        "tiers": models["pi"]["tiers"],
+        "codex": models["pi"]["codex"],
+        "available": models["claude"]["available"],
+        "efforts": models["claude"]["efforts"],
+        "defaultEffort": models["claude"]["defaultEffort"],
+        "pi": {
+            "fallback": models["pi"]["fallback"],
+            "models": models["pi"]["models"],
+        },
+    }
+    (pi_dir / "models.json").write_text(json.dumps(pi_models_json, indent=2) + "\n")
+
+    # Skills (Pi-clean: strip Antigravity preamble & agy-tools.md, keep pi-tools.md, stamp Pi Tier A models)
+    skills_dir = pi_dir / "skills"
+    shutil.copytree(REPO / "shared" / "skills", skills_dir)
+    stamp_portable_assets(skills_dir)
+
+    agy_tools = skills_dir / "poteto-mode" / "references" / "agy-tools.md"
+    if agy_tools.exists():
+        agy_tools.unlink()
+
+    for md in skills_dir.rglob("*.md"):
+        text = md.read_text()
+        new_text = AGY_PREAMBLE_RE.sub("\n", text)
+        new_text = re.sub(r"\n{3,}", "\n\n", new_text)
+        if new_text != text:
+            md.write_text(new_text)
+
+    pm_path = skills_dir / "poteto-mode" / "SKILL.md"
+    pm_text = pm_path.read_text()
+    pm_text = pm_text.replace(
+        " On Antigravity, read [`references/agy-tools.md`](references/agy-tools.md) for the Antigravity equivalent of every Claude tool, model, and skill named by these workflows.",
+        " On Pi, read [`references/pi-tools.md`](references/pi-tools.md) for the Pi equivalent of every Claude tool, model, and skill named by these workflows.",
+    )
+    pm_text = pm_text.replace(
+        " On Antigravity use `update_steps` plus an uncommitted `todo.md` checklist (`.audit/<task-slug>.todo.md` when sessions share a checkout) with the playbook steps verbatim and each `skip: <reason>` line.",
+        " On Pi, keep an uncommitted `todo.md` checklist (`.audit/<task-slug>.todo.md` when sessions share a checkout) with the playbook steps verbatim and each `skip: <reason>` line.",
+    )
+    pm_path.write_text(pm_text)
+
+    help_path = skills_dir / "poteto-help" / "SKILL.md"
+    help_text = help_path.read_text()
+    help_text = help_text.replace(
+        "Before giving Antigravity-specific instructions or adapting a recipe, read the [Antigravity mapping](../poteto-mode/references/agy-tools.md). On Claude Code, the skills work natively as written.",
+        "Before giving Pi-specific instructions or adapting a recipe, read the [Pi mapping](../poteto-mode/references/pi-tools.md).",
+    )
+    help_path.write_text(help_text)
+
+    model_skills = sorted({r["skill"] for r in models["roles"]} | {"setup-pstack"})
+    for skill in model_skills:
+        skill_md = skills_dir / skill / "SKILL.md"
+        text = skill_md.read_text()
+        text = replace_section(text, "Models", render_pi_models_section(models, skill))
+        if "## Reasoning effort" in text:
+            text = replace_section(text, "Reasoning effort", PI_EFFORT_SECTION)
+        skill_md.write_text(text)
+
+
 def build_configs(out: Path, models: dict) -> None:
     claude_cfg = out / "configs" / "claude"
     agy_cfg = out / "configs" / "antigravity"
+    pi_cfg = out / "configs" / "pi"
     claude_cfg.mkdir(parents=True, exist_ok=True)
     agy_cfg.mkdir(parents=True, exist_ok=True)
+    pi_cfg.mkdir(parents=True, exist_ok=True)
 
     (claude_cfg / "pstack-models.tier-a.md").write_text(render_claude_sheet(models, "tier-a"))
     (claude_cfg / "pstack-models.tier-b.md").write_text(render_claude_sheet(models, "tier-b"))
 
     (agy_cfg / "pstack-models.tier-a.md").write_text(render_agy_sheet(models, "tier-a"))
     (agy_cfg / "pstack-models.tier-b.md").write_text(render_agy_sheet(models, "tier-b"))
+
+    (pi_cfg / "pstack-models.tier-a.md").write_text(render_pi_sheet(models, "tier-a"))
+    (pi_cfg / "pstack-models.tier-b.md").write_text(render_pi_sheet(models, "tier-b"))
 
 
 def snapshot_tree(root: Path) -> dict[str, tuple[bytes, bool]]:
@@ -405,15 +589,16 @@ def build_all(target_root: Path) -> None:
     models = json.loads((REPO / "models.json").read_text())
     build_claude(target_root, models)
     build_antigravity(target_root, models)
+    build_pi(target_root, models)
     build_configs(target_root, models)
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Build Claude Code & Antigravity pstack bundles.")
+    parser = argparse.ArgumentParser(description="Build Claude Code, Antigravity & Pi pstack bundles.")
     parser.add_argument("--check", action="store_true", help="Check that committed outputs match a fresh build.")
     args = parser.parse_args()
 
-    managed = ["claude", "antigravity", "configs"]
+    managed = ["claude", "antigravity", "pi", "configs"]
 
     with tempfile.TemporaryDirectory(prefix="pstack-build-") as tmp:
         tmp_path = Path(tmp)
@@ -438,7 +623,7 @@ def main() -> int:
                 if len(diffs) > 30:
                     print(f"  ... and {len(diffs) - 30} more", file=sys.stderr)
                 return 1
-            print("ok: claude/, antigravity/, and configs/ match models.json and shared/")
+            print("ok: claude/, antigravity/, pi/, and configs/ match models.json and shared/")
             return 0
 
         for name in managed:
@@ -446,7 +631,7 @@ def main() -> int:
             if dst.exists():
                 shutil.rmtree(dst)
             shutil.copytree(tmp_path / name, dst)
-        print("Built claude/, antigravity/, and configs/ successfully.")
+        print("Built claude/, antigravity/, pi/, and configs/ successfully.")
         return 0
 
 

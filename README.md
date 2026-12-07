@@ -1,6 +1,6 @@
-# pstack (Budget-Streamlined for Claude Code & Antigravity)
+# pstack (Budget-Streamlined for Claude Code, Antigravity & Pi)
 
-A focused, budget-adapted fork of Lauren Tan's **pstack**, built on [`michael-denyer/pstack-claude`](https://github.com/michael-denyer/pstack-claude) (`v0.9.177`), calibrated for a **$40–60/month subscription-first** workflow across **Claude Code** and **Antigravity (`agy`)**.
+A focused, budget-adapted fork of Lauren Tan's **pstack**, built on [`michael-denyer/pstack-claude`](https://github.com/michael-denyer/pstack-claude) (`v0.9.177`), calibrated for a **$40–60/month subscription-first** workflow across **Claude Code**, **Antigravity (`agy`)**, and **Pi (`pi`)**.
 
 It keeps pstack's high-ROI engineering rigor — the 22 playbooks, 24 `principle-*` skills, todo-list spine, single-pass `/architect`, `/create-verification-skill`, `/create-formal-verification-skill`, `/statechart`, `/correct`, `/deslop`, `/unslop`, `/tdd`, `/how`, `/why`, `/no-comments`, and `/thermos` — while removing the six default token multipliers (mandatory `-fast`, `xhigh`/`max` effort, 4-runner `fable` panels, cold-cache fresh delegates on every fix round, `opus` on mechanical/swarm roles, and multi-agent verification swarms).
 
@@ -9,15 +9,15 @@ It keeps pstack's high-ROI engineering rigor — the 22 playbooks, 24 `principle
 By default, pstack is **strictly opt-in per session**:
 - `~/.claude/CLAUDE.md` is **never modified**.
 - Antigravity ships **no always-on `rules/`** and **no `agents/`** (0 tokens added to normal sessions).
-- Both harnesses default to `session hook: off` — invoke `/poteto-mode` (or another pstack skill) only in sessions where you want it. (Pass `--auto-route` to `install.sh` if you ever want automatic session-start routing.)
+- Both Claude Code and Antigravity, plus Pi, default to `session hook: off` — invoke `/poteto-mode` (or `/skill:poteto-mode` on Pi) only in sessions where you want it. (Pass `--auto-route` to `install.sh` if you ever want automatic session-start routing.)
 
-Preview every change before touching `~/.claude` or `~/.gemini/config`:
+Preview every change before touching `~/.claude`, `~/.gemini/config`, or `~/.pi/agent`:
 
 ```sh
 ./scripts/install.sh --all --tier a --dry-run
 ```
 
-Install both Claude Code and Antigravity with **Tier A (Balanced Frontier — default)**:
+Install Claude Code, Antigravity, and Pi with **Tier A (Balanced Frontier — default)**:
 
 ```sh
 ./scripts/install.sh --all --tier a
@@ -28,6 +28,7 @@ Or install one harness / switch to **Tier B (Aggressive Quota-Saver)**:
 ```sh
 ./scripts/install.sh --claude --tier a
 ./scripts/install.sh --antigravity --tier a
+./scripts/install.sh --pi --tier a
 ./scripts/install.sh --all --tier b
 ```
 
@@ -63,7 +64,9 @@ Antigravity maps 1-to-1 to the Claude Code tiers across three parity bands:
 
 > **Why `antigravity/` has no `agents/` or `rules/` directory:** Antigravity bills custom/plugin agents at **4x** standard Gemini quota (`antigravity-cli#1890`), while built-in `self` and `research` subagents run at **1x**. Omitting `rules/` keeps pstack strictly opt-in per session (0 tokens in non-pstack sessions); all 5 budget guardrails and 3-band parity rules load on demand when you invoke `poteto-mode`.
 
-## 5 Budget Guardrails (Active in Both Harnesses)
+> **Pi (`pi/`) model mapping:** Pi uses the same Tier A / Tier B role table and Claude family aliases (`opus`, `sonnet`, `haiku` + `@effort`), resolving them per session provider (`anthropic`, `openai`, `openai-codex`) or via a `pi models: opus=<provider/id>, sonnet=<provider/id>, haiku=<provider/id>` line in `${PI_CODING_AGENT_DIR:-~/.pi/agent}/pstack-models.md`. The bundled Pi extension (`pi/pi/index.ts`) provides `agent`, `send_message`, `list_agents`, `stop_agent`, `ask_user_question`, `schedule_wakeup`, `/loop`, and `/pstack-agents`, and respects `session hook: off` for opt-in usage.
+
+## 5 Budget Guardrails (Active in All Harnesses)
 
 1. **No fast mode & effort cap:** Never toggle `/fast` (bypasses included subscription quotas) or append `-fast`. Everyday effort defaults to `medium`; escalate to `high` only after 2 failed fixes or on approved Tier 3 one-way doors. Never default to `fable`, `xhigh`, or `max`.
 2. **Single-thread default (`<8` files, one subsystem):** Run investigation, edits, and verification in the warm parent thread to preserve 90–95% prompt cache discounts. Spawn delegates only for bulk payload isolation (`>500` lines), cross-subsystem changes (`>=8` files), or mandatory security/data-integrity review.
@@ -84,11 +87,12 @@ Pair Tier 1–3 tasks with pstack's **5-part prompt structure**: state (1) the g
 
 ## Repository Structure & Maintenance
 
-- `models.json` — single source of truth for Tier A, Tier B, and Antigravity parity.
-- `shared/` — shared skills, playbooks, principles, hooks, agents, and Antigravity rules.
+- `models.json` — single source of truth for Tier A, Tier B, Antigravity parity, and Pi provider mappings.
+- `shared/` — shared skills, playbooks, principles, hooks, agents, and Pi extension sources (`shared/pi/`).
 - `claude/` — generated native Claude Code plugin (referenced by `.claude-plugin/marketplace.json`).
 - `antigravity/` — generated native Antigravity plugin (no `agents/`, no always-on `rules/`, opt-in root `hooks.json`).
-- `configs/` — generated Tier A & Tier B override sheets (`session hook: off` by default).
+- `pi/` — generated native Pi package (`package.json`, TypeScript extension, agents, Pi-clean skills + `pi-tools.md`, Pi-schema `models.json`).
+- `configs/` — generated Tier A & Tier B override sheets for Claude Code, Antigravity, and Pi (`session hook: off` by default).
 - `forks.json` & `UPSTREAM.md` — explicit policy-fork ledger and upstream tracking (`v0.9.177`).
 
 After editing `models.json` or anything under `shared/`, rebuild and validate:

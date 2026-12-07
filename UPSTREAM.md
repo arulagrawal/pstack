@@ -8,9 +8,9 @@
 
 ## Scope of This Fork
 
-This repository narrows `pstack-claude` to **Claude Code** and **Antigravity (`agy`)** and applies budget-streamlined execution defaults calibrated for a **$40–60/month subscription-first** setup:
+This repository narrows `pstack-claude` to **Claude Code**, **Antigravity (`agy`)**, and **Pi (`pi`)** and applies budget-streamlined execution defaults calibrated for a **$40–60/month subscription-first** setup:
 
-- Strips 12 unused harnesses (Codex, Pi, GitHub Copilot, Muse, MiniMax Code, Kimi Code CLI, Grok Build, OMP, OpenCode 2, Vibe, DeepSeek Harness, Gemini CLI).
+- Strips 11 unused harnesses (Codex, GitHub Copilot, Muse, MiniMax Code, Kimi Code CLI, Grok Build, OMP, OpenCode 2, Vibe, DeepSeek Harness, Gemini CLI).
 - Replaces 4-runner `fable` panels and `opus`-everywhere defaults with **Tier A Balanced Frontier** defaults (plus an optional **Tier B Aggressive Quota-Saver** profile) in `models.json`.
 - Maps Antigravity roles with 3-band parity: **Gemini 4 Neon (High)** (`pro`) ↔ `opus @medium`+, **Gemini 4 Neon (Low)** (`flash`) ↔ `sonnet @medium`, and **Gemini 4 Hydrogen (Medium)** (`flash_lite`) ↔ below `sonnet @medium`.
 - Omits `agents/` from the `antigravity/` plugin bundle to prevent Antigravity's 4x custom-agent quota billing (`antigravity-cli#1890`).

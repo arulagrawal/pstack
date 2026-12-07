@@ -7,7 +7,7 @@
   "forks": {
     "models.json": {
       "kind": "budget-policy",
-      "why": "Replaces 4-runner fable panels and opus-everywhere defaults with Tier A Balanced Frontier defaults (opus @medium for bug-fix/perf/hillclimb, sonnet @medium for feature/refactor/prose/thermos, sonnet @low for no-comments, haiku @low for swarm, 2-arm arena, default effort medium, zero fable, zero -fast), adds optional Tier B profile, and encodes Antigravity 3-band parity (Neon High=pro, Neon Low=flash, Hydrogen Medium=flash_lite)."
+      "why": "Replaces 4-runner fable panels and opus-everywhere defaults with Tier A Balanced Frontier defaults (opus @medium for bug-fix/perf/hillclimb, sonnet @medium for feature/refactor/prose/thermos, sonnet @low for no-comments, haiku @low for swarm, 2-arm arena, default effort medium, zero fable, zero -fast), adds optional Tier B profile, encodes Antigravity 3-band parity (Neon High=pro, Neon Low=flash, Hydrogen Medium=flash_lite), and maps Pi provider defaults without fable."
     },
     "shared/agents/poteto-agent.md": {
       "kind": "budget-policy",
@@ -75,15 +75,23 @@
     },
     "shared/skills/setup-pstack/references/runtimes.md": {
       "kind": "harness-trim",
-      "why": "Trims runtime table and instructions to Claude Code and Antigravity only, documenting Antigravity's Neon High/Neon Low/Hydrogen Medium parity."
+      "why": "Trims runtime table and instructions to Claude Code, Antigravity, and Pi only, documenting Antigravity's Neon High/Neon Low/Hydrogen Medium parity and Pi's extension/override-sheet options."
     },
     "shared/skills/poteto-mode/references/agy-tools.md": {
       "kind": "budget-policy",
       "why": "Documents Antigravity's 3-band model parity (Neon High=pro, Neon Low=flash, Hydrogen Medium=flash_lite), /model guidance for single-thread tasks, warm-worker reuse via send_message, bundled rules/AGENTS.md, and 4x custom-agent billing protection."
     },
+    "shared/skills/poteto-mode/references/pi-tools.md": {
+      "kind": "budget-policy",
+      "why": "Removes fable from Pi's provider model table and aligns architect note with single-pass two-sketch comparison and Tier 3 gated 2-arm arena."
+    },
+    "shared/pi/agent-tools.ts": {
+      "kind": "budget-policy",
+      "why": "Removes fable from the Pi agent tool's model parameter description to match budget invariants."
+    },
     "shared/skills/poteto-help/SKILL.md": {
       "kind": "harness-trim",
-      "why": "Removes broken links to stripped Codex and Pi platform mappings and points at Claude Code and Antigravity."
+      "why": "Removes broken links to stripped Codex mapping and points at Claude Code, Antigravity, and Pi (via build-time adaptation)."
     }
   }
 }

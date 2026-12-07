@@ -99,6 +99,36 @@
       }
     }
   },
+  "pi": {
+    "fallback": "anthropic",
+    "tiers": {
+      "default": "opus",
+      "strongest": "opus",
+      "worker": "sonnet"
+    },
+    "codex": {
+      "default": "gpt-6.2-sol",
+      "strongest": "gpt-6.2-astra",
+      "worker": "gpt-6.2-sol"
+    },
+    "models": {
+      "anthropic": {
+        "opus": "anthropic/claude-opus-5-5",
+        "sonnet": "anthropic/claude-sonnet-5-5",
+        "haiku": "anthropic/claude-haiku-5-5"
+      },
+      "openai": {
+        "opus": "openai/gpt-6.1-sol",
+        "sonnet": "openai/gpt-6.1-sol",
+        "haiku": "openai/gpt-6-luna"
+      },
+      "openai-codex": {
+        "opus": "openai-codex/gpt-6.1-sol",
+        "sonnet": "openai-codex/gpt-6.1-sol",
+        "haiku": "openai-codex/gpt-6-luna"
+      }
+    }
+  },
   "roles": [
     { "role": "feature, refactoring", "skill": "poteto-mode", "panel": false },
     { "role": "bug-fix", "skill": "poteto-mode", "panel": false },

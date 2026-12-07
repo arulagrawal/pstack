@@ -28,7 +28,6 @@ SKIPPED_DIRS = {".git", "node_modules"}
 
 STRIPPED_PATTERNS = [
     "codex-tools.md",
-    "pi-tools.md",
     "copilot-tools.md",
     "muse-tools.md",
     "minimax-tools.md",
@@ -166,6 +165,8 @@ def check_json_files() -> dict:
         REPO / "claude" / "hooks" / "hooks.json",
         REPO / "antigravity" / "plugin.json",
         REPO / "antigravity" / "hooks.json",
+        REPO / "pi" / "package.json",
+        REPO / "pi" / "models.json",
     ]
     loaded = {}
     for p in paths:
@@ -197,11 +198,50 @@ def check_antigravity_guards() -> None:
     if not active_models.exists():
         fail("antigravity/skills/poteto-mode/references/active-models.md is missing")
 
-    # Ensure claude/skills has zero Antigravity preambles
+    # Ensure claude/skills has zero Antigravity preambles & neither claude nor antigravity has pi-tools.md
     for md in walk_markdown(REPO / "claude" / "skills"):
         if "On Antigravity, read the [platform mapping]" in md.read_text():
             fail(f"claude/skills/{md.relative_to(REPO / 'claude' / 'skills')} still has Antigravity preamble")
+    for harness in ("claude", "antigravity"):
+        if (REPO / harness / "skills" / "poteto-mode" / "references" / "pi-tools.md").exists():
+            fail(f"{harness}/skills/poteto-mode/references/pi-tools.md should not exist")
     print("ok: Antigravity guards pass (no agents/, no always-on rules/, active-models.md present, Claude skills preamble-free)")
+
+
+def check_pi_guards() -> None:
+    pi_root = REPO / "pi"
+    pkg = json.loads((pi_root / "package.json").read_text())
+    if pkg.get("pi", {}).get("skills") != ["./skills"] or pkg.get("pi", {}).get("extensions") != ["./pi/index.ts"]:
+        fail("pi/package.json must declare pi.skills=['./skills'] and pi.extensions=['./pi/index.ts']")
+    for req in [
+        pi_root / "pi" / "index.ts",
+        pi_root / "pi" / "config.ts",
+        pi_root / "hooks" / "session-start-context.md",
+        pi_root / "agents" / "poteto-agent.md",
+        pi_root / "skills" / "poteto-mode" / "references" / "pi-tools.md",
+    ]:
+        if not req.exists():
+            fail(f"missing required Pi bundle file: {req.relative_to(REPO)}")
+    if (pi_root / "skills" / "poteto-mode" / "references" / "agy-tools.md").exists():
+        fail("pi/skills/poteto-mode/references/agy-tools.md should not exist")
+    for md in walk_markdown(pi_root / "skills"):
+        if "On Antigravity, read the [platform mapping]" in md.read_text():
+            fail(f"pi/skills/{md.relative_to(pi_root / 'skills')} still has Antigravity preamble")
+
+    pi_models = json.loads((pi_root / "models.json").read_text())
+    for key in ("available", "efforts", "pi"):
+        if key not in pi_models:
+            fail(f"pi/models.json missing required key: {key}")
+    if "fable" in pi_models["available"]:
+        fail("fable must not be in pi/models.json available")
+    for provider, mapping in pi_models["pi"]["models"].items():
+        if "fable" in mapping:
+            fail(f"fable must not be in pi/models.json pi.models.{provider}")
+        for alias, model_id in mapping.items():
+            if "-fast" in model_id or "fable" in model_id:
+                fail(f"pi/models.json pi.models.{provider}.{alias} contains forbidden slug: {model_id}")
+
+    print("ok: Pi guards pass (package.json, extension, pi-tools.md, Pi-schema models.json, preamble-free)")
 
 
 def check_budget_invariants(models: dict) -> None:
@@ -258,6 +298,8 @@ def check_hooks_and_sheets(models: dict) -> None:
     for tier_file in [
         REPO / "configs" / "claude" / "pstack-models.tier-a.md",
         REPO / "configs" / "claude" / "pstack-models.tier-b.md",
+        REPO / "configs" / "pi" / "pstack-models.tier-a.md",
+        REPO / "configs" / "pi" / "pstack-models.tier-b.md",
     ]:
         res = subprocess.run(["sh", str(check_sheet), str(tier_file)], capture_output=True, text=True)
         if res.returncode != 0 or "sheet ok" not in res.stdout:
@@ -360,9 +402,11 @@ def main() -> int:
     # 3. Skills trees
     check_skills_tree(REPO / "claude" / "skills", "claude")
     check_skills_tree(REPO / "antigravity" / "skills", "antigravity")
+    check_skills_tree(REPO / "pi" / "skills", "pi")
 
-    # 4. Antigravity guards
+    # 4. Antigravity & Pi guards
     check_antigravity_guards()
+    check_pi_guards()
 
     # 5. Budget invariants
     check_budget_invariants(models)

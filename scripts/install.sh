@@ -1,19 +1,20 @@
 #!/bin/sh
-# Idempotent installer for opt-in, budget-streamlined pstack (Claude Code + Antigravity).
+# Idempotent installer for opt-in, budget-streamlined pstack (Claude Code + Antigravity + Pi).
 #
 # Opt-in per session by default:
 #   - Does NOT touch ~/.claude/CLAUDE.md
 #   - Installs NO always-on Antigravity rules/
 #   - Defaults `session hook: off` (0 tokens injected in non-pstack sessions)
-#   - Invoke `/poteto-mode` (or another pstack skill) whenever you want pstack in a session
+#   - Invoke `/poteto-mode` (or `/skill:poteto-mode` on Pi) whenever you want pstack in a session
 #
 # Usage:
-#   ./scripts/install.sh [--all | --claude | --antigravity] [--tier a|b] [--auto-route] [--dry-run]
+#   ./scripts/install.sh [--all | --claude | --antigravity | --pi] [--tier a|b] [--auto-route] [--dry-run]
 set -eu
 
 REPO_ROOT=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 INSTALL_CLAUDE=0
 INSTALL_AGY=0
+INSTALL_PI=0
 TIER="a"
 AUTO_ROUTE=0
 DRY_RUN=0
@@ -23,9 +24,10 @@ usage() {
 Usage: ./scripts/install.sh [options]
 
 Options:
-  --all          Install both Claude Code and Antigravity versions (default)
+  --all          Install Claude Code, Antigravity, and Pi versions (default)
   --claude       Install Claude Code plugin & model sheet only
   --antigravity  Install Antigravity (agy) plugin & model sheet only
+  --pi           Install Pi (pi) package & model sheet only
   --tier a|b     Model preset tier: 'a' Balanced Frontier (default) or 'b' Aggressive Quota-Saver
   --auto-route   Enable automatic SessionStart routing (`session hook: on`; default is opt-in `off`)
   --dry-run      Print planned actions without writing or running commands
@@ -35,9 +37,10 @@ EOF
 
 while [ $# -gt 0 ]; do
   case "$1" in
-    --all) INSTALL_CLAUDE=1; INSTALL_AGY=1 ;;
+    --all) INSTALL_CLAUDE=1; INSTALL_AGY=1; INSTALL_PI=1 ;;
     --claude) INSTALL_CLAUDE=1 ;;
     --antigravity|--agy) INSTALL_AGY=1 ;;
+    --pi) INSTALL_PI=1 ;;
     --tier)
       shift
       [ $# -gt 0 ] || { echo "error: --tier requires a or b" >&2; exit 2; }
@@ -55,9 +58,10 @@ while [ $# -gt 0 ]; do
   shift
 done
 
-if [ "$INSTALL_CLAUDE" -eq 0 ] && [ "$INSTALL_AGY" -eq 0 ]; then
+if [ "$INSTALL_CLAUDE" -eq 0 ] && [ "$INSTALL_AGY" -eq 0 ] && [ "$INSTALL_PI" -eq 0 ]; then
   INSTALL_CLAUDE=1
   INSTALL_AGY=1
+  INSTALL_PI=1
 fi
 
 run_cmd() {
@@ -154,11 +158,31 @@ install_antigravity() {
     "$agy_plugin_dst/skills/poteto-mode/references/active-models.md"
 }
 
+install_pi() {
+  pi_dir="${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}"
+
+  printf '==> Pi (Tier %s, %s)\n' \
+    "$(printf '%s' "$TIER" | tr 'ab' 'AB')" \
+    "$([ "$AUTO_ROUTE" -eq 1 ] && echo 'auto-route on' || echo 'opt-in per session')"
+  write_sheet "$REPO_ROOT/configs/pi/pstack-models.tier-${TIER}.md" "$pi_dir/pstack-models.md"
+
+  if command -v pi >/dev/null 2>&1; then
+    printf '  package:   pi install %s/pi\n' "$REPO_ROOT"
+    run_cmd pi install "$REPO_ROOT/pi"
+  else
+    printf '  note:      `pi` CLI not found on PATH. Once Pi is installed, run:\n'
+    printf '               pi install %s/pi\n' "$REPO_ROOT"
+  fi
+}
+
 if [ "$INSTALL_CLAUDE" -eq 1 ]; then
   install_claude
 fi
 if [ "$INSTALL_AGY" -eq 1 ]; then
   install_antigravity
+fi
+if [ "$INSTALL_PI" -eq 1 ]; then
+  install_pi
 fi
 
 printf 'Done.\n'
