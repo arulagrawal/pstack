@@ -51,6 +51,24 @@ poteto-mode's Subagents section applies on Pi through the `agent` tool:
 - An agent file's `model:` and `effort:` frontmatter are defaults for a call that omits them, as on Claude Code, so the `agent` call's `model` and `effort` win. Claude Code's `model: inherit` runs the agent on the parent's model. The plugin's agent files set neither.
 - Keep the rest of the policy unchanged. Pass file pointers not inlined context, give each worker its own worktree when they write, review every subagent's diff yourself.
 
+### Gemini 4 Hydrogen and Neon via `pi-subagents`
+
+When a delegated task calls for Hydrogen or Neon and the local `agy` profiles are installed, select the model and effort by **agent name**. Use the `pi-subagents` `subagent` tool, not pstack's `agent` tool. If only `subagents_enable` is visible, call it first. Omit `model` and `effort` overrides.
+
+Always pass `async: true` on the `subagent` call that launches `agy`. The external CLI runner rejects `async: false`. If you delegate through `pstack:poteto-agent`, put this instruction in its brief: “Launch the `agy` profile with `async: true` and report its result when the completion notice arrives.” The outer `agent` call may run in the foreground; do not copy that setting to the inner call.
+
+| Effort | Hydrogen | Neon |
+|---|---|---|
+| Low | `agy-hydrogen-low` | `agy-neon-low` |
+| Medium | `agy-hydrogen-medium` | `agy-neon-medium` |
+| High | `agy-hydrogen-high` | `agy-neon-high` |
+
+```js
+subagent({ agent: "agy-neon-high", task: "Review the staged diff without editing files.", async: true })
+```
+
+`agy-hydrogen` is an alias for Hydrogen Medium. The profiles come from the [Pi configuration repo](https://github.com/arulagrawal/pi/tree/main/config/agents), not pstack. If a profile is missing, report that instead of silently substituting a native Pi child with an `antigravity/*` model override. The profiles pass `--dangerously-skip-permissions` to `agy --print` and keep `--sandbox --mode plan`. The parent owns the scope of the task; the working directory is not a file-read boundary. To verify a selection, match the child's result to its `agy` conversation and check the CLI log's `Propagating selected model override to backend` label for both family and effort.
+
 ## Model names
 
 Skills name models by the Claude aliases in their Models sections. On Pi, pass the alias as the `agent` tool's `model`. The table lists the catalog-compatible defaults for the provider the session's current model comes from. Other providers use the `anthropic` column.
