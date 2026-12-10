@@ -79,7 +79,7 @@ Skills name models by the Claude aliases in their Models sections. On Pi, pass t
 | `sonnet` | `anthropic/claude-sonnet-5-5` | `openai/gpt-6.1-sol` | `openai-codex/gpt-6.1-sol` |
 | `haiku` | `anthropic/claude-haiku-5-5` | `openai/gpt-6-luna` | `openai-codex/gpt-6-luna` |
 
-On the two OpenAI providers, Pi first looks for the Codex default (`gpt-6.2-sol` for `opus`) or worker (`gpt-6.2-sol` for `sonnet`) in the session's model registry. When that model is absent, Pi uses the ID in the table. Never default to `fable` or append `-fast`.
+On the two OpenAI providers, Pi first looks for the Codex default (`gpt-6.2-sol` for `opus`) or worker (`gpt-6.2-sol` for `sonnet`) in the session's model registry. When that model is absent, Pi uses the ID in the table.
 
 Pi warns that Anthropic bills Claude used through Pi per token, as extra usage, even on a Claude subscription. Pi shows that warning only in interactive mode, never for the `pi --mode rpc` children the `agent` tool runs.
 
