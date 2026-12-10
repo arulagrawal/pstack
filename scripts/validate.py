@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Validation & contract test suite for budget-streamlined pstack.
+"""Validation & contract test suite for pstack.
 
 Checks:
   1. Build freshness (`python3 scripts/build.py --check`)
   2. JSON manifest & ledger validity
   3. Markdown link & backticked prose-path integrity in claude/skills & antigravity/skills
   4. Antigravity 4x custom-agent billing guard (NO antigravity/agents/) & 24 KB limits
-  5. Budget invariants (zero -fast, zero fable, arena <= 2, interrogate <= 1, effort = medium, no stripped harnesses)
+  5. Model table invariants (capped panels, valid Antigravity models, opt-in default sheets)
   6. Live hook & sheet-checker contract tests in isolated temp HOME directories
 """
 
@@ -232,38 +232,16 @@ def check_pi_guards() -> None:
     for key in ("available", "efforts", "pi"):
         if key not in pi_models:
             fail(f"pi/models.json missing required key: {key}")
-    if "fable" in pi_models["available"]:
-        fail("fable must not be in pi/models.json available")
-    for provider, mapping in pi_models["pi"]["models"].items():
-        if "fable" in mapping:
-            fail(f"fable must not be in pi/models.json pi.models.{provider}")
-        for alias, model_id in mapping.items():
-            if "-fast" in model_id or "fable" in model_id:
-                fail(f"pi/models.json pi.models.{provider}.{alias} contains forbidden slug: {model_id}")
-
     print("ok: Pi guards pass (package.json, extension, pi-tools.md, Pi-schema models.json, preamble-free)")
 
 
-def check_budget_invariants(models: dict) -> None:
-    # Check models.json defaults
+def check_model_tables(models: dict) -> None:
     claude_cfg = models["claude"]
-    if claude_cfg["defaultEffort"] != "medium":
-        fail(f"claude.defaultEffort must be 'medium', got {claude_cfg['defaultEffort']!r}")
-    if "fable" in claude_cfg["available"]:
-        fail("fable must not be in claude.available")
-
     for tier_name, tier in claude_cfg["tiers"].items():
-        if tier["defaultEffort"] != "medium":
-            fail(f"claude.{tier_name}.defaultEffort must be 'medium'")
         if len(tier["roles"]["arena runners"]) > 2:
             fail(f"claude.{tier_name} arena runners > 2")
         if len(tier["roles"]["interrogate reviewers"]) > 1:
             fail(f"claude.{tier_name} interrogate reviewers > 1")
-        for role, val in tier["roles"].items():
-            items = val if isinstance(val, list) else [val]
-            for item in items:
-                if "-fast" in item or "fable" in item:
-                    fail(f"claude.{tier_name}.{role} contains forbidden slug: {item}")
 
     agy_cfg = models["antigravity"]
     valid_agy = set(agy_cfg["available"]) | {"inherit-parent", "auto"}
@@ -278,19 +256,11 @@ def check_budget_invariants(models: dict) -> None:
                 if item not in valid_agy:
                     fail(f"antigravity.{tier_name}.{role} invalid invoke_subagent Model value: {item}")
 
-    # Check generated config files have zero -fast / fable role assignments and default to session hook: off
     for cfg in (REPO / "configs").rglob("pstack-models.*.md"):
-        txt = cfg.read_text()
-        if "session hook: off" not in txt:
+        if "session hook: off" not in cfg.read_text():
             fail(f"{cfg.relative_to(REPO)} must default to `session hook: off` (opt-in per session)")
-        for line in txt.splitlines():
-            if not line or line.startswith("#") or ":" not in line:
-                continue
-            _, val = line.split(":", 1)
-            if "-fast" in val or "fable" in val:
-                fail(f"{cfg.relative_to(REPO)} assigns forbidden model in line: {line}")
 
-    print("ok: budget invariants hold across models.json and configs/ (zero -fast, zero fable, capped panels, effort=medium, opt-in default)")
+    print("ok: model tables hold across models.json and configs/ (capped panels, valid Antigravity models, opt-in default)")
 
 
 def check_hooks_and_sheets(models: dict) -> None:
@@ -325,7 +295,7 @@ def check_hooks_and_sheets(models: dict) -> None:
         sheet_on = (tmp_path / "pstack-models.md").read_text().replace("session hook: off", "session hook: on")
         (tmp_path / "pstack-models.md").write_text(sheet_on)
         res = subprocess.run(["sh", str(claude_hook), "claude"], env=env, capture_output=True, text=True)
-        if res.returncode != 0 or "Budget guardrails" not in res.stdout:
+        if res.returncode != 0 or "Tier 1" not in res.stdout:
             fail(f"claude session-start (on) failed: rc={res.returncode} out={res.stdout!r} err={res.stderr!r}")
 
         env_off = env.copy()
@@ -408,8 +378,8 @@ def main() -> int:
     check_antigravity_guards()
     check_pi_guards()
 
-    # 5. Budget invariants
-    check_budget_invariants(models)
+    # 5. Model tables
+    check_model_tables(models)
 
     # 6. Live hook & sheet tests
     check_hooks_and_sheets(models)

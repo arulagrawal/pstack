@@ -23,7 +23,7 @@ Enumerate the model names the `Agent` tool's `model` parameter accepts in this s
 
 On Claude Code, first ask whether to configure the user sheet, for every project, or the project sheet, for this repository on any machine. The rest of the steps use the chosen sheet.
 
-The default role-to-model mapping is the **Tier A Balanced Frontier** budget configuration shown in step 6 (zero `fable`, zero `-fast`, `default effort: medium`, 2-arm `arena`, 1-seat manual `interrogate`). Offer **Tier B Aggressive Quota-Saver** (`bug-fix`, `perf-issue`, and `hillclimb` on `sonnet @medium`, escalating to `opus` only after 2 failed fixes) as an option for tighter rolling subscription windows. If the current runtime's sheet already exists, read it and treat its values as the current choices. Otherwise start from Tier A defaults. Drop retired roles (`how critics`, `architect runners`, `reflect tooling`, `why investigators`). Replace any full `claude-*` model ID with its family alias (`opus`, `sonnet`, `haiku`) and strip any `-fast` suffix.
+The default role-to-model mapping is the **Tier A Balanced Frontier** configuration shown in step 6 (`default effort: medium`, 2-arm `arena`, 1-seat manual `interrogate`). Offer **Tier B Quota-Saver** (`bug-fix`, `perf-issue`, and `hillclimb` on `sonnet @medium`, escalating to `opus` only after 2 failed fixes) as an option for cheaper runs. If the current runtime's sheet already exists, read it and treat its values as the current choices. Otherwise start from Tier A defaults. Drop retired roles (`how critics`, `architect runners`, `reflect tooling`, `why investigators`). Replace any full `claude-*` model ID with its family alias (`opus`, `sonnet`, `haiku`).
 
 ### 3. Map and confirm
 
@@ -44,9 +44,9 @@ Every real slug written must be in the detected set. `inherit-parent` and `auto`
 Write the current runtime's sheet with the shape below. Overwrite the whole file so re-runs stay idempotent. A project sheet also gets this line under its heading, so a session that loads both sheets knows which one counts: `This project's sheet. In this repository it replaces the user's pstack-models.md; ignore that sheet's lines.`
 
 ```markdown
-# pstack model configuration (Tier A — Balanced Frontier, no -fast, no fable)
+# pstack model configuration (Tier A — Balanced Frontier)
 
-Per-role model overrides for budget-streamlined pstack skills ($40-60/mo subscriptions). Never toggle `/fast` or append `-fast`. Delete a line to fall back to the skill default. `panel vendors: any` allows single-entry manual review/judge roles to pass sheet validation cleanly.
+Per-role model overrides for pstack skills. Delete a line to fall back to the skill default. `panel vendors: any` allows single-entry manual review/judge roles to pass sheet validation cleanly.
 
 feature, refactoring: sonnet @medium
 bug-fix: opus @medium

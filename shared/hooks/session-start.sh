@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-# Budget-streamlined SessionStart hook supporting Claude Code (`claude`) and Antigravity (`agy`).
+# pstack SessionStart hook supporting Claude Code (`claude`) and Antigravity (`agy`).
 runtime="${1:-}"
 
 case "$runtime" in

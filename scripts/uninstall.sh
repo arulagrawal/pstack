@@ -1,5 +1,5 @@
 #!/bin/sh
-# Clean uninstaller for budget-streamlined pstack (Claude Code + Antigravity + Pi).
+# Clean uninstaller for pstack (Claude Code + Antigravity + Pi).
 #
 # Usage:
 #   ./scripts/uninstall.sh [--all | --claude | --antigravity | --pi] [--dry-run]

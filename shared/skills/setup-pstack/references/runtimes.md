@@ -1,6 +1,6 @@
 # Supported runtimes (Claude Code, Antigravity & Pi)
 
-This budget-streamlined fork targets **Claude Code**, **Antigravity (`agy`)**, and **Pi (`pi`)**, and is **opt-in per session** by default (`session hook: off`, no `CLAUDE.md` edits, no always-on Antigravity `rules/`). Role labels are identical across all three runtimes; what differs is the sheet path, how it loads, and the accepted model values.
+This fork targets **Claude Code**, **Antigravity (`agy`)**, and **Pi (`pi`)**, and is **opt-in per session** by default (`session hook: off`, no `CLAUDE.md` edits, no always-on Antigravity `rules/`). Role labels are identical across all three runtimes; what differs is the sheet path, how it loads, and the accepted model values.
 
 | Runtime | Sheet | On-Demand Load (Opt-In) | Accepted Models | Notes |
 | --- | --- | --- | --- | --- |
@@ -21,4 +21,4 @@ This budget-streamlined fork targets **Claude Code**, **Antigravity (`agy`)**, a
 - **Steps 3 and 5 (3-band parity, no effort suffix).** `invoke_subagent` takes a `Model` tier enum (`inherit`, `flash_lite`, `flash`, `pro`) and no effort parameter. Skip effort questions in step 3 and omit `default effort` / `@level` suffixes. Use the 3-band parity mapping:
   - **Gemini 4 Neon (High)** ↔ Claude `opus @medium`+ → `pro` (`bug-fix`, `perf-issue`, `hillclimb`, `strongest judgment`, `arena` seat 1)
   - **Gemini 4 Neon (Low)** ↔ Claude `sonnet @medium` → `flash` (`feature, refactoring`, `judgment and prose`, `thermos reviewers`, `interrogate reviewers`, `arena` seat 2 & judge)
-  - **Gemini 4 Hydrogen (Medium)** ↔ below `sonnet @medium` → `flash_lite` (`swarm workers`, `no-comments reviewer`, Tier 0 trivial work)
+  - **Gemini 4 Hydrogen (Medium)** ↔ below `sonnet @medium` → `flash_lite` (`swarm workers`, `no-comments reviewer`)

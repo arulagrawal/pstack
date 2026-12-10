@@ -1,6 +1,6 @@
 ### Autopilot-stack
 
-> **Budget Gate (Human-in-the-Loop Default):** Requires explicit human approval, a hard iteration cap, and a concrete pass/fail predicate before running multi-PR restack automation. Never fan out verification swarms; run one sequential deterministic verifier per PR.
+> **Approval gate (human in the loop by default):** Requires explicit human approval, a hard iteration cap, and a concrete pass/fail predicate before running multi-PR restack automation. Never fan out verification swarms; run one sequential deterministic verifier per PR.
 
 Run the Autopilot-full playbook, but do not merge.
 

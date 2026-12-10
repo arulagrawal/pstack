@@ -1,6 +1,6 @@
 ### Autopilot-full
 
-> **Budget Gate (Human-in-the-Loop Default):** Unattended multi-PR fleets burn subscription quotas rapidly. Never enter this playbook without explicit human approval, a stated hard turn/iteration cap, a concrete pass/fail finish predicate, and a capped owner count (default `<= 2`). Replace verification swarms with a single sequential deterministic verifier running the project `verify` script.
+> **Approval gate (human in the loop by default):** Unattended multi-PR fleets run for a long time without a human watching. Never enter this playbook without explicit human approval, a stated hard turn/iteration cap, a concrete pass/fail finish predicate, and a capped owner count (default `<= 2`). Replace verification swarms with a single sequential deterministic verifier running the project `verify` script.
 
 Resolve the driver skill through [poteto-mode's Non-negotiables](../SKILL.md#non-negotiables).
 

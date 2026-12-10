@@ -1,5 +1,5 @@
 #!/bin/sh
-# Idempotent installer for opt-in, budget-streamlined pstack (Claude Code + Antigravity + Pi).
+# Idempotent installer for opt-in, pstack (Claude Code + Antigravity + Pi).
 #
 # Opt-in per session by default:
 #   - Does NOT touch ~/.claude/CLAUDE.md
@@ -28,7 +28,7 @@ Options:
   --claude       Install Claude Code plugin & model sheet only
   --antigravity  Install Antigravity (agy) plugin & model sheet only
   --pi           Install Pi (pi) package & model sheet only
-  --tier a|b     Model preset tier: 'a' Balanced Frontier (default) or 'b' Aggressive Quota-Saver
+  --tier a|b     Model preset tier: 'a' Balanced Frontier (default) or 'b' Quota-Saver
   --auto-route   Enable automatic SessionStart routing (`session hook: on`; default is opt-in `off`)
   --dry-run      Print planned actions without writing or running commands
   -h, --help     Show this help message

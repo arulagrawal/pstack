@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic builder for budget-streamlined pstack (Claude Code + Antigravity + Pi).
+"""Deterministic builder for pstack (Claude Code + Antigravity + Pi).
 
 Reads single sources of truth (`models.json`, `shared/`) and materializes:
   - `claude/`       Native Claude Code plugin (agents, opt-in hook, Claude-clean skills)
@@ -163,7 +163,7 @@ def render_pi_sheet(models: dict, tier_key: str) -> str:
     )
     return f"""# pstack model configuration (Pi) — {tier['label']}
 
-Per-role model overrides for opt-in, budget-streamlined Pi pstack ($40-60/mo subscriptions).
+Per-role model overrides for opt-in, Pi pstack.
 Never toggle `/fast` or append `-fast`. Never default to `fable`.
 Delete any line to fall back to the skill default.
 `panel vendors: any` allows single-entry manual review/judge roles to pass sheet validation cleanly.
@@ -198,7 +198,7 @@ def render_claude_sheet(models: dict, tier_key: str) -> str:
     )
     return f"""# pstack model configuration — {tier['label']}
 
-Per-role model overrides for opt-in, budget-streamlined Claude Code pstack ($40-60/mo subscriptions).
+Per-role model overrides for opt-in, Claude Code pstack.
 Never toggle `/fast` or append `-fast` (fast mode bypasses included subscription quotas and doubles API rates).
 Never default to `fable`. Delete any line to fall back to the skill default.
 `panel vendors: any` allows single-entry manual review/judge roles to pass sheet validation cleanly.
@@ -264,9 +264,9 @@ def build_claude(out: Path, models: dict) -> None:
         "name": "pstack",
         "displayName": "pstack (Budget-Streamlined Claude Code)",
         "version": models["version"],
-        "description": "Budget-streamlined Claude Code port of Lauren Tan's pstack (based on michael-denyer/pstack-claude v0.9.177). Preserves playbooks, 24 principles, single-pass architect, and deterministic verification with Tier A Balanced Frontier defaults ($40-60/mo subscriptions).",
+        "description": "Claude Code port of Lauren Tan's pstack (based on michael-denyer/pstack-claude v0.9.177). Preserves playbooks, 24 principles, single-pass architect, and deterministic verification with Tier A Balanced Frontier defaults.",
         "author": {
-            "name": "Local Budget Fork (based on Michael Denyer / Lauren Tan)",
+            "name": "Arul Agrawal fork (based on Michael Denyer / Lauren Tan)",
             "url": "https://github.com/michael-denyer/pstack-claude",
         },
         "homepage": "https://github.com/michael-denyer/pstack-claude",
@@ -301,7 +301,7 @@ def build_claude(out: Path, models: dict) -> None:
                         {
                             "type": "command",
                             "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/session-start.sh\" claude",
-                            "statusMessage": "Loading budget-streamlined pstack routing",
+                            "statusMessage": "Loading pstack routing",
                         }
                     ],
                 }
@@ -377,8 +377,8 @@ def build_antigravity(out: Path, models: dict) -> None:
     plugin_json = {
         "name": "pstack",
         "version": models["version"],
-        "description": "Opt-in, budget-streamlined Antigravity port of Lauren Tan's pstack (based on michael-denyer/pstack-claude v0.9.177). Omits plugin agents/ (no 4x custom-agent billing) and always-on rules/ (0 tokens until invoked), using Neon High (pro) / Neon Low (flash) / Hydrogen Medium (flash_lite) parity.",
-        "author": "Local Budget Fork (based on Michael Denyer / Lauren Tan)",
+        "description": "Opt-in, Antigravity port of Lauren Tan's pstack (based on michael-denyer/pstack-claude v0.9.177). Omits plugin agents/ (no 4x custom-agent billing) and always-on rules/ (0 tokens until invoked), using Neon High (pro) / Neon Low (flash) / Hydrogen Medium (flash_lite) parity.",
+        "author": "Arul Agrawal fork (based on Michael Denyer / Lauren Tan)",
         "repository": "https://github.com/michael-denyer/pstack-claude",
     }
     (agy_dir / "plugin.json").write_text(json.dumps(plugin_json, indent=2) + "\n")
@@ -451,9 +451,9 @@ def build_pi(out: Path, models: dict) -> None:
         "name": "pstack",
         "private": True,
         "version": models["version"],
-        "description": "Opt-in, budget-streamlined Pi package of Lauren Tan's pstack (based on michael-denyer/pstack-claude v0.9.177). Preserves playbooks, 24 principles, single-pass architect, deterministic verification, and the native Pi subagent/wakeup extension with Tier A Balanced Frontier defaults.",
+        "description": "Opt-in, Pi package of Lauren Tan's pstack (based on michael-denyer/pstack-claude v0.9.177). Preserves playbooks, 24 principles, single-pass architect, deterministic verification, and the native Pi subagent/wakeup extension with Tier A Balanced Frontier defaults.",
         "author": {
-            "name": "Local Budget Fork (based on Michael Denyer / Lauren Tan)",
+            "name": "Arul Agrawal fork (based on Michael Denyer / Lauren Tan)",
             "url": "https://github.com/michael-denyer/pstack-claude",
         },
         "homepage": "https://github.com/michael-denyer/pstack-claude",

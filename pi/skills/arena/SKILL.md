@@ -5,7 +5,7 @@ description: "Spawn N parallel candidates at the same task, pick a base, graft t
 
 # Arena
 
-> **Budget Gate (Tier 3 One-Way Doors Only):** Never invoke `/arena` automatically from `/architect` or a playbook. Require explicit user approval and reserve `/arena` strictly for irreversible one-way-door decisions (database schema, public SDK/API contract, cache keys, distributed concurrency/payment protocol). Cap default runners at **2** (no `fable`, no 4-arm fan-out). Parent or human judges by default (skip Phase C cross-judge unless requested).
+> **Panel gate (Tier 3 one-way doors only):** Never invoke `/arena` automatically from `/architect` or a playbook. Require explicit user approval and reserve `/arena` strictly for irreversible one-way-door decisions (database schema, public SDK/API contract, cache keys, distributed concurrency/payment protocol). Cap default runners at **2** (no `fable`, no 4-arm fan-out). Parent or human judges by default (skip Phase C cross-judge unless requested).
 
 Open a todolist with one entry per phase (Frame, Fan out, Pick, Graft, Verify; add Cross-judge only if requested) before launching anything.
 

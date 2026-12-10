@@ -40,7 +40,7 @@ When the model sheet is missing and it matters, ask whether the user wants to pi
 
 On Claude Code, all bundled skills, playbooks, and agents work natively as written.
 
-If cost is the worry, this fork ships with Tier A Balanced Frontier budget defaults (`default effort: medium`, zero `-fast`, zero `fable`, warm single-thread execution under 8 files, warm-worker reuse for fix rounds 1–2, gated 2-arm `/arena`, manual-only `/interrogate`, and deterministic `verify` first). To tighten quota spend further, switch to the Tier B Aggressive Quota-Saver sheet (`./scripts/install.sh --tier b`) or rerun `/setup-pstack`.
+If cost is the worry, this fork ships with Tier A Balanced Frontier defaults (`default effort: medium`, warm single-thread execution under 8 files, warm-worker reuse for fix rounds 1–2, gated 2-arm `/arena`, manual-only `/interrogate`, and deterministic `verify` first). To spend less, switch to the Tier B Quota-Saver sheet (`./scripts/install.sh --tier b`) or rerun `/setup-pstack`.
 
 ## Start a task with `/poteto-mode`
 

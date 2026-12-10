@@ -1,6 +1,6 @@
 # pstack model configuration (Pi) — Tier B — Aggressive Quota-Saver (Best for $20 Pro / tight rolling windows)
 
-Per-role model overrides for opt-in, budget-streamlined Pi pstack ($40-60/mo subscriptions).
+Per-role model overrides for opt-in, Pi pstack.
 Never toggle `/fast` or append `-fast`. Never default to `fable`.
 Delete any line to fall back to the skill default.
 `panel vendors: any` allows single-entry manual review/judge roles to pass sheet validation cleanly.

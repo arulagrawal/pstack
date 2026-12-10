@@ -1,6 +1,6 @@
 # pstack model configuration — Tier A — Balanced Frontier (Default, $40-60/mo subscriptions)
 
-Per-role model overrides for opt-in, budget-streamlined Claude Code pstack ($40-60/mo subscriptions).
+Per-role model overrides for opt-in, Claude Code pstack.
 Never toggle `/fast` or append `-fast` (fast mode bypasses included subscription quotas and doubles API rates).
 Never default to `fable`. Delete any line to fall back to the skill default.
 `panel vendors: any` allows single-entry manual review/judge roles to pass sheet validation cleanly.

@@ -1,6 +1,6 @@
 ### Autonomous run
 
-> **Budget Gate:** Never start an autonomous loop or `/loop` without explicit human approval, a hard turn/iteration cap (default `<= 8`), and a concrete deterministic pass/fail exit predicate.
+> **Approval gate:** Never start an autonomous loop or `/loop` without explicit human approval, a hard turn/iteration cap (default `<= 8`), and a concrete deterministic pass/fail exit predicate.
 
 **You own the exit condition. Define done, then drive to it within the approved turn cap.**
 

@@ -33,20 +33,16 @@ The remaining triggers live only here:
 - A defect found mid-task → severity decides its artifact, not where it turned up. A correctness or data gap gets a tracked issue even when it surfaces while writing a closure doc; a cosmetic margin can stay in the doc.
 - Long or unattended work → **show-me-your-work** (requires explicit human approval, a hard turn cap, and a concrete pass/fail predicate).
 
-## Budget guardrails & complexity gate
+## Complexity gate & delegation
 
-Calibrated for a $40–60/mo subscription-first workflow:
+1. **Single-thread default (<8 files, one subsystem).** Keep investigation, edits, and verification in the warm parent thread to preserve prompt cache (state the single-worker justification inline per `playbooks/feature.md`). Spawn a delegate ONLY for bulk payload isolation (>500 lines of logs/transcripts), cross-subsystem changes (>=8 files), or mandatory independent security/data-integrity review.
+2. **Warm-worker reuse.** When a delegate is spawned and a check fails, **resume** that warm delegate for fix rounds 1 and 2 (while context stays under ~120k tokens). Spawn a fresh delegate only on context overflow (>120k tokens), corrupted checkout state, or after 2 failed fixes (then apply `principle-attack-the-premise`).
+3. **Strict panel gating.** Never auto-invoke `/interrogate`. Never auto-escalate `/architect` to `/arena`. Cap approved `/arena` runs at 2 runners (`opus @medium, sonnet @high` on Claude; `pro, flash` on Antigravity) with parent or human judging by default.
+4. **Deterministic verification first.** Run local linters, typecheckers, formatters, tests, and the project `verify` script (built via `/create-verification-skill` + `principle-build-the-lever`) before spending LLM tokens on `/deslop`, `/unslop`, or `/no-comments`. Never fan out a verification `/swarm`.
 
-1. **No fast mode & effort cap.** Never toggle `/fast` or append `-fast` to any model slug. Keep everyday reasoning effort at `medium`; escalate to `high` strictly for stubborn bugs (after 2 failed fixes) or approved Tier 3 one-way doors. Never default to `fable`, `xhigh`, or `max`.
-2. **Single-thread default (<8 files, one subsystem).** Keep investigation, edits, and verification in the warm parent thread to preserve 90–95% prompt cache discounts (state the single-worker justification inline per `playbooks/feature.md`). Spawn a delegate ONLY for bulk payload isolation (>500 lines of logs/transcripts), cross-subsystem changes (>=8 files), or mandatory independent security/data-integrity review.
-3. **Warm-worker reuse.** When a delegate is spawned and a check fails, **resume** that warm delegate for fix rounds 1 and 2 (while context stays under ~120k tokens). Spawn a fresh delegate only on context overflow (>120k tokens), corrupted checkout state, or after 2 failed fixes (then apply `principle-attack-the-premise`).
-4. **Strict panel gating.** Never auto-invoke `/interrogate`. Never auto-escalate `/architect` to `/arena`. Cap approved `/arena` runs at 2 runners (`opus @medium, sonnet @high` on Claude; `pro, flash` on Antigravity) with parent or human judging by default.
-5. **Deterministic verification first.** Run local linters, typecheckers, formatters, tests, and the project `verify` script (built via `/create-verification-skill` + `principle-build-the-lever`) before spending LLM tokens on `/deslop`, `/unslop`, or `/no-comments`. Never fan out a verification `/swarm`.
-
-**Complexity gate (Tier 0–3):**
-- **Tier 0 (Trivial):** typo, 1-line known-cause fix, single-file rename, small test → skip `/poteto-mode`; direct edit + local test (`sonnet`/`haiku` on Claude; Hydrogen Medium on Antigravity).
-- **Tier 1 (Focused Rigor):** unknown-cause bug, 2–6 file refactor, `<8`-file single-subsystem feature → `/poteto-mode` in one warm parent thread + deterministic `verify`.
-- **Tier 2 (Cross-Boundary Feature):** 6–15 files / multi-module API or migration → `/poteto-mode` + single-pass `/architect` (2 sketches) + warm delegate + deterministic `verify`.
+**Complexity gate (Tier 1–3):** Running `poteto-mode` means the work gets its rigor. Start at Tier 1 and move up when the task shows it needs more; say which tier you chose and why.
+- **Tier 1 (Focused Rigor, the default):** bug fix, refactor of a few files, `<8`-file single-subsystem feature → `/poteto-mode` in one warm parent thread + deterministic `verify`. A one-line known-cause fix is still Tier 1 and stays a direct edit plus the local test.
+- **Tier 2 (Cross-Boundary Feature):** 6–15 files / multi-module API or migration → Tier 1 + single-pass `/architect` (2 sketches) + warm delegate.
 - **Tier 3 (One-Way Door):** DB schema, public SDK contract, distributed concurrency/payment protocol → `/architect` → user-approved 2-arm `/arena` + `/create-formal-verification-skill` (TLA+/Lean 4).
 
 ## Principles
@@ -112,7 +108,7 @@ Role defaults for code, prose, judgment, trivial mechanical edits, and the diver
 
 **The `strongest judgment` model is an exception.** It runs outside a panel only when the user named it for this task or two `medium` runs of the same brief on the task's own role model failed their check (after applying `principle-attack-the-premise`). Say which. Difficulty alone never qualifies.
 
-**Match the model to the job.** Start from the role's line in `pstack-models.md` or the Tier A defaults in [Models](#models). Keep everyday reasoning effort capped at `medium`. Raise a role one step to `high` strictly for stubborn bugs (after 2 failed fixes) or approved Tier 3 one-way doors, and drop to `low` for routine mechanical or read-only tasks (`swarm workers`, `no-comments reviewer`). Never append `-fast` or toggle `/fast`. Never escalate to `xhigh`, `max`, or `fable` unless the user explicitly asks for it on this turn. Verification runs once sequentially with deterministic scripts first (never as a verification `/swarm`). If the `Agent` tool rejects a slug, never pass it again. Fall back to the role's line or default, then the calling skill's fallback, then the closest valid slug of the same family, then omit `model`. Say so.
+**Match the model to the job.** Start from the role's line in `pstack-models.md` or the Tier A defaults in [Models](#models). Raise a role one step when a stubborn bug (after 2 failed fixes) or a Tier 3 one-way door calls for it, and drop to `low` for routine mechanical or read-only tasks (`swarm workers`, `no-comments reviewer`). A model or effort the user names for this task wins. Verification runs once sequentially with deterministic scripts first (never as a verification `/swarm`). If the `Agent` tool rejects a slug, never pass it again. Fall back to the role's line or default, then the calling skill's fallback, then the closest valid slug of the same family, then omit `model`. Say so.
 
 You own every subagent's work. Review the diff and write your own summary. A second opinion is the same prompt on a model from another family.
 
