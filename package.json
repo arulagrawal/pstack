@@ -1,0 +1,18 @@
+{
+  "name": "pstack",
+  "private": true,
+  "description": "pstack for Pi: the skills and the native extension, loadable straight from this repository (git:github.com/arulagrawal/pstack).",
+  "license": "MIT",
+  "keywords": ["pi-package", "pstack"],
+  "pi": {
+    "extensions": ["./pi/pi/index.ts"],
+    "skills": ["./pi/skills"]
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*",
+    "typebox": "*"
+  },
+  "peerDependenciesMeta": {
+    "@earendil-works/pi-coding-agent": { "optional": true }
+  }
+}

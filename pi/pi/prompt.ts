@@ -9,6 +9,12 @@ const SHEET_SECTION = "pstack-models";
 const PARALLEL_SECTION = "pstack-parallel-calls";
 const TOOLS_SECTION = "pstack-pi-tools";
 
+// A host extension turns the session-start mandate on or off at runtime by emitting
+// this event with `{ enabled: boolean }`, for example one that gates it by mode. The
+// mandate is on until a host says otherwise, and `session hook: off` in the sheet
+// still wins.
+export const SESSION_HOOK_EVENT = "pstack:session-hook";
+
 // pstack skills name Claude Code tools and models. A session with the hook off,
 // a child agent, or a skill invoked directly may never see the pointer in
 // poteto-mode/SKILL.md, so every session gets it here.
@@ -33,6 +39,11 @@ function piMandate(pluginRoot: string, text: string): string {
 // A child gets the sheet, as a Claude Code subagent sees CLAUDE.md, but not
 // the mandate: SessionStart does not run for subagents.
 export function registerPromptSections(pi: ExtensionAPI, settings: Settings): void {
+  let hookEnabled = true;
+  pi.events.on(SESSION_HOOK_EVENT, (payload) => {
+    const enabled = (payload as { enabled?: unknown } | null)?.enabled;
+    if (typeof enabled === "boolean") hookEnabled = enabled;
+  });
   const mandateFile = join(settings.pluginRoot, "hooks", "session-start-context.md");
   const addSections: ExtensionHandler<BeforeAgentStartEvent, BeforeAgentStartEventResult> = (event, ctx) => {
     const sheet = readSheet(settings.agentDir, ctx.cwd);
@@ -40,7 +51,7 @@ export function registerPromptSections(pi: ExtensionAPI, settings: Settings): vo
       [PARALLEL_SECTION]: PARALLEL_CALLS,
       [TOOLS_SECTION]: piToolsNote(settings.pluginRoot),
     };
-    if (settings.depth === 0 && !sheet?.hookOff) sections[MANDATE_SECTION] = piMandate(settings.pluginRoot, readFileSync(mandateFile, "utf8"));
+    if (settings.depth === 0 && hookEnabled && !sheet?.hookOff) sections[MANDATE_SECTION] = piMandate(settings.pluginRoot, readFileSync(mandateFile, "utf8"));
     if (sheet) sections[SHEET_SECTION] = sheet.text;
     // omo, a Pi fork, has no sections map; there they join the turn's system prompt.
     const target = event.systemPromptOptions.sections;

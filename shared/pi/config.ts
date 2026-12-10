@@ -206,10 +206,18 @@ export function resolveModel(
     const preferred = tier && models.codex?.[tier];
     if (preferred && registry.find(provider, preferred)) return `${provider}/${preferred}`;
   }
-  const table = models.pi.models[Object.hasOwn(models.pi.models, provider) ? provider : models.pi.fallback];
+  const known = Object.hasOwn(models.pi.models, provider);
+  const table = models.pi.models[known ? provider : models.pi.fallback];
   const id = table[requested];
   if (!id) {
     throw new InvalidValueError(`No Pi model mapped for "${requested}": add a "pi models: ${requested}=<provider>/<id>" line to the override sheet.`);
+  }
+  // A provider the table does not list can still serve the fallback's model ids:
+  // a bridge or proxy to the same vendor. Stay on the session's provider then, since
+  // the fallback's provider may have no credentials in this session.
+  if (!known && provider) {
+    const bare = id.slice(id.indexOf("/") + 1);
+    if (registry.find(provider, bare)) return `${provider}/${bare}`;
   }
   return id;
 }
