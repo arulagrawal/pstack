@@ -10,9 +10,10 @@ const PARALLEL_SECTION = "pstack-parallel-calls";
 const TOOLS_SECTION = "pstack-pi-tools";
 
 // A host extension turns the session-start mandate on or off at runtime by emitting
-// this event with `{ enabled: boolean }`, for example one that gates it by mode. The
-// mandate is on until a host says otherwise, and `session hook: off` in the sheet
-// still wins.
+// this event with `{ enabled: boolean, force?: boolean }`, for example one that gates
+// it by mode. The mandate is on until a host says otherwise, and `session hook: off` in
+// the sheet still wins unless the host explicitly passes `force: true` (for an active
+// opt-in mode such as `--poteto`).
 export const SESSION_HOOK_EVENT = "pstack:session-hook";
 
 // pstack skills name Claude Code tools and models. A session with the hook off,
@@ -40,9 +41,13 @@ function piMandate(pluginRoot: string, text: string): string {
 // the mandate: SessionStart does not run for subagents.
 export function registerPromptSections(pi: ExtensionAPI, settings: Settings): void {
   let hookEnabled = true;
+  let hookForced = false;
   pi.events.on(SESSION_HOOK_EVENT, (payload) => {
-    const enabled = (payload as { enabled?: unknown } | null)?.enabled;
-    if (typeof enabled === "boolean") hookEnabled = enabled;
+    const data = payload as { enabled?: unknown; force?: unknown } | null;
+    if (typeof data?.enabled === "boolean") {
+      hookEnabled = data.enabled;
+      hookForced = data.enabled && data.force === true;
+    }
   });
   const mandateFile = join(settings.pluginRoot, "hooks", "session-start-context.md");
   const addSections: ExtensionHandler<BeforeAgentStartEvent, BeforeAgentStartEventResult> = (event, ctx) => {
@@ -51,7 +56,7 @@ export function registerPromptSections(pi: ExtensionAPI, settings: Settings): vo
       [PARALLEL_SECTION]: PARALLEL_CALLS,
       [TOOLS_SECTION]: piToolsNote(settings.pluginRoot),
     };
-    if (settings.depth === 0 && hookEnabled && !sheet?.hookOff) sections[MANDATE_SECTION] = piMandate(settings.pluginRoot, readFileSync(mandateFile, "utf8"));
+    if (settings.depth === 0 && hookEnabled && (hookForced || !sheet?.hookOff)) sections[MANDATE_SECTION] = piMandate(settings.pluginRoot, readFileSync(mandateFile, "utf8"));
     if (sheet) sections[SHEET_SECTION] = sheet.text;
     // omo, a Pi fork, has no sections map; there they join the turn's system prompt.
     const target = event.systemPromptOptions.sections;

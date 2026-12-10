@@ -2,7 +2,7 @@
 
 **You own this task. Plan, review, verify.** Default to one warm parent thread for `<8`-file single-subsystem bugs (keeping prompt cache warm); spawn a delegate only for bulk log isolation (`>500` lines), cross-subsystem fixes (`>=8` files), or after 2 failed fixes. Pick each subagent's reasoning level for the job, per the Subagents section.
 
-Be scientific. Every shipped line traces to runtime evidence. Belt-and-suspenders that "might help" is a hypothesis, not a fix. It does not ship. When evidence refutes a hypothesis, revert what it motivated. The smallest change the evidence justifies ships, nothing more.
+Be scientific. Every shipped line traces to runtime evidence. Belt-and-suspenders that "might help" is a hypothesis, not a fix. It does not ship. When evidence refutes a hypothesis, revert what it motivated. The smallest change the evidence justifies ships, nothing more. If verification surfaces a separate failing test outside the requested bug, do not fix it in the same change; report it with its failing output and offer to fix it next.
 
 Before the fan-out in steps 2–3, check the [focused-fix exception](#focused-fix-exception). Select known non-sensitive fields before printing diagnostic configuration or service responses; do not dump whole configurations or environments.
 

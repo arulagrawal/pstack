@@ -5,7 +5,7 @@ description: "Fan out N parallel workers, drain them, and return one report. Use
 
 # Swarm
 
-> **Panel gate (read-only audits only):** Never use `/swarm` to verify a PR or branch (use 1 sequential worker + the project's deterministic `verify` script instead). Restrict default `/swarm` fan-out to read-only multi-package audits or exploration on cheap worker models (`haiku @low` on Claude / `flash_lite` on Antigravity). Require explicit user approval before fanning out file-writing workers.
+> **Panel gate (read-only audits only):** Never use `/swarm` to verify a PR or branch (use 1 sequential worker + the project's deterministic `verify` script instead). Restrict default `/swarm` fan-out to read-only multi-package audits or exploration using the `swarm workers` line in `pstack-models.md` (default: `haiku @low` on Claude / `flash_lite` on Antigravity). Require explicit user approval before fanning out file-writing workers.
 
 ## Start
 

@@ -31,6 +31,7 @@ The remaining triggers live only here:
 - Bot review comments → judge each on its merits, per [`bugbot-triage.md`](references/bugbot-triage.md).
 - Deploying to a managed platform (Railway, Fly, Vercel, Heroku, and the like) → load that platform's skill, project-local or installed, before running its CLI, the same way Shipping step 1 resolves the forge before the first PR operation.
 - A defect found mid-task → severity decides its artifact, not where it turned up. A correctness or data gap gets a tracked issue even when it surfaces while writing a closure doc; a cosmetic margin can stay in the doc.
+- Scope discipline → a request for prose, docs, or one named bug does not license editing unrelated source code or fixing other failing tests. Keep edits strictly inside the requested scope, and report any other defects you observe.
 - Long or unattended work → **show-me-your-work** (requires explicit human approval, a hard turn cap, and a concrete pass/fail predicate).
 
 ## Complexity gate & delegation
@@ -92,7 +93,7 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 **Just do it.** Use any MCP tool. Reversible work and external actions (team chat, ticket updates, kicking off evals) proceed without asking.
 
-**Always pause** for irreversible writes: force-push to shared branches, deploys, data deletion, customer messages.
+**Always pause** for irreversible writes (force-push to shared branches, deploys, data deletion, customer messages) and for privilege escalation or host-level services (`sudo`/`doas`/`su`, starting Docker/Podman containers, binding or publishing host ports, installing system packages). When the user approves a temporary container or service, tear it down in cleanup and verify it stopped.
 
 **Session overrides:** "Don't stop" / "going to bed" / "run until done" / "be fully autonomous" → keep going.
 

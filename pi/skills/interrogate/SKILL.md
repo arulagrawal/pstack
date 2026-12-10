@@ -5,7 +5,7 @@ description: "Use for \"interrogate\", \"adversarial review\", \"multi-model rev
 
 # Interrogate
 
-> **Panel gate (manual only):** Never invoke `/interrogate` automatically from `poteto-mode`, `feature.md`, or `bug-fix.md`. Default verification uses deterministic project scripts (`verify`, tests, linters, typecheckers) + a single-pass diff self-audit. Run `/interrogate` ONLY when the user explicitly asks for it, defaulting to **1** focused adversary (`sonnet @medium` on Claude / `flash` on Antigravity) unless the user requests more seats.
+> **Panel gate (manual only):** Never invoke `/interrogate` automatically from `poteto-mode`, `feature.md`, or `bug-fix.md`. Default verification uses deterministic project scripts (`verify`, tests, linters, typecheckers) + a single-pass diff self-audit. Run `/interrogate` ONLY when the user explicitly asks for it, defaulting to **1** focused adversary using the `interrogate reviewers` line in `pstack-models.md` (default: `sonnet @medium` on Claude / `flash` on Antigravity) unless the user requests more seats.
 
 Adversaries try to break a change or a design. A finding survives only when a run proves it. Report the findings. Do not apply fixes.
 

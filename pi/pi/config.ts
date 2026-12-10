@@ -187,7 +187,9 @@ export function resolveModel(
   settings: Settings,
   sheet: Sheet | undefined,
   parentModel: string | undefined,
-  registry: Pick<ExtensionContext["modelRegistry"], "find">,
+  registry: Pick<ExtensionContext["modelRegistry"], "find"> & {
+    hasConfiguredAuth?: ExtensionContext["modelRegistry"]["hasConfiguredAuth"];
+  },
 ): string | undefined {
   if (!requested || PARENT_MODEL_ALIASES.includes(requested)) return parentModel;
   if (requested.includes("/")) return requested;
@@ -218,6 +220,20 @@ export function resolveModel(
   if (!known && provider) {
     const bare = id.slice(id.indexOf("/") + 1);
     if (registry.find(provider, bare)) return `${provider}/${bare}`;
+  }
+  // Fail fast when a family alias fell back to a provider with no credentials,
+  // instead of spawning child processes that crash with "No API key found".
+  if (!known && registry.hasConfiguredAuth) {
+    const slash = id.indexOf("/");
+    const fallbackProvider = id.slice(0, slash);
+    const fallbackId = id.slice(slash + 1);
+    const resolved = registry.find(fallbackProvider, fallbackId);
+    if (!resolved || !registry.hasConfiguredAuth(resolved)) {
+      const inheritHint = parentModel ? ` or omit model to inherit the parent (${parentModel})` : " or omit model to inherit the parent";
+      throw new InvalidValueError(
+        `Model alias "${requested}" resolved to "${id}", which has no configured credentials. Pass the explicit <provider>/<id> from pstack-models.md, add "pi models: ${requested}=<provider>/<id>" to pstack-models.md,${inheritHint}.`,
+      );
+    }
   }
   return id;
 }
