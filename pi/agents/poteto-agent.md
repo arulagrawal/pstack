@@ -1,4 +1,9 @@
 ---
+package: pstack
+systemPromptMode: append
+inheritProjectContext: true
+inheritGlobalContext: true
+inheritSkills: true
 name: poteto-agent
 description: Delegate subagent for scoped code-writing, bulk log/transcript isolation, or cross-subsystem tasks spawned during a `/poteto-mode` run. Use for delegates, not as the runner for `/poteto-mode` itself. Reuse a warm `poteto-agent` for fix rounds 1 and 2 while context stays under ~120k tokens; spawn fresh only for unrelated tasks, context overflow, or after 2 failed fixes (with Attack the Premise). Reads `poteto-mode/SKILL.md` in full before any work.
 ---

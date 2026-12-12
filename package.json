@@ -6,7 +6,8 @@
   "keywords": ["pi-package", "pstack"],
   "pi": {
     "extensions": ["./pi/pi/index.ts"],
-    "skills": ["./pi/skills"]
+    "skills": ["./pi/skills"],
+    "subagents": { "agents": ["./pi/agents"] }
   },
   "peerDependencies": {
     "@earendil-works/pi-coding-agent": "*",

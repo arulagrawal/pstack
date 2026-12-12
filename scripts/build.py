@@ -48,7 +48,7 @@ Pick the matching session model with `/model` for single-thread (`<8`-file) work
 
 PI_EFFORT_SECTION = """## Reasoning effort
 
-A role value in `pstack-models.md` may carry a reasoning effort after its model, as in `opus @medium`. Valid Pi levels (passed via `--thinking`): `low`, `medium`, `high`, `xhigh`, `max`. Values without `@` inherit `default effort` (Tier A default: `medium`). Cap everyday work at `medium`; escalate to `high` strictly for stubborn bugs (after 2 failed fixes) or approved Tier 3 one-way doors. Never append `-fast` or default to `fable`, `xhigh`, or `max`. Pass the stripped family alias (or `provider/id`) to the `agent` tool's `model` parameter and the level to `effort`.
+A role value in `pstack-models.md` may carry a reasoning effort after its model, as in `opus @medium`. Valid Pi levels (passed via `--thinking`): `low`, `medium`, `high`, `xhigh`, `max`. Values without `@` inherit `default effort` (Tier A default: `medium`). Cap everyday work at `medium`; escalate to `high` strictly for stubborn bugs (after 2 failed fixes) or approved Tier 3 one-way doors. Never append `-fast` or default to `fable`, `xhigh`, or `max`. Use the [Pi dispatch mapping](../poteto-mode/references/pi-tools.md#subagent-policy) for `subagent` model and effort. Only pstack's fallback `agent` takes the alias and a separate `effort`.
 """
 
 
@@ -471,6 +471,7 @@ def build_pi(out: Path, models: dict) -> None:
         "pi": {
             "skills": ["./skills"],
             "extensions": ["./pi/index.ts"],
+            "subagents": {"agents": ["./agents"]},
         },
         "peerDependencies": {
             "@earendil-works/pi-coding-agent": "*",
@@ -487,6 +488,14 @@ def build_pi(out: Path, models: dict) -> None:
     # Extension sources, agents, opt-in session-start mandate, LICENSE
     shutil.copytree(REPO / "shared" / "pi", pi_dir / "pi")
     shutil.copytree(REPO / "shared" / "agents", pi_dir / "agents")
+    for agent in (pi_dir / "agents").glob("*.md"):
+        agent.write_text(agent.read_text().replace("---\n", """---
+package: pstack
+systemPromptMode: append
+inheritProjectContext: true
+inheritGlobalContext: true
+inheritSkills: true
+""", 1))
     hooks_dir = pi_dir / "hooks"
     hooks_dir.mkdir(parents=True, exist_ok=True)
     shutil.copy2(

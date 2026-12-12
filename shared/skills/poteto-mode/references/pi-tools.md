@@ -1,6 +1,6 @@
 # Pi tool mapping for pstack
 
-pstack skills are written in Claude Code tool language (the `Skill` tool, the `Agent` tool, `AskUserQuestion`, Claude model names). On Pi the skills are the same files, loaded from the pstack package, and the package's Pi extension registers tools named after the Claude ones, so most names map one to one. Read this when a pstack skill names a Claude tool, a driver or bundled skill, or a Claude model. This file is Pi-specific.
+On Pi, use [pi-subagents](#subagent-policy) for authorized delegation when available, even when pstack's own `agent` tool is visible. This mapping applies throughout the skills and playbooks. It changes who launches the child, not when to delegate, which role to use, or what counts as a completed review.
 
 ## Tool actions
 
@@ -15,22 +15,37 @@ pstack skills are written in Claude Code tool language (the `Skill` tool, the `A
 | Fetch a URL | `bash` with `curl` / `wget` |
 | Search the web | Pi has no web search tool. Use an MCP server that provides one. |
 | Invoke a skill (the `Skill` tool, `/command`) | Skills load natively. The model reads a skill when its description matches; `/skill:<name>` forces one. |
-| Dispatch a subagent (the `Agent`/`Task` tool) | `agent` |
-| Dispatch N parallel subagents in one turn | N `agent` calls with `run_in_background: true` in one response |
-| Wait for a subagent result | A foreground `agent` call returns the final text. A background agent's completion arrives as a message naming its id, status, and final text, after your current tool calls or as a new turn when you are idle, so do not poll. |
-| Continue or steer a subagent (`SendMessage`) | `send_message`, addressed by agent id or description |
-| List subagents | `list_agents`. Its `sessionFile` field is the agent's transcript, written once the first message is in. To let the user watch a running agent, give them `tail -f <sessionFile>`; for a finished one, `pi --export <sessionFile>` renders it as HTML. A running agent's `activity` field gives its current or last tool call and latest message. The user can run `/pstack-agents` for the same view. |
-| Stop a subagent | `stop_agent` |
+| Dispatch a subagent (`Agent` or `Task`) | `subagent({ agent, task, async: true })` |
+| Dispatch independent children together | `subagent({ workflow: "parallel", args: { tasks }, async: true })` with one `{ agent, task, model, cwd }` per child |
+| Wait for a result | Continue independent work or yield. Native completion wakes the session. Do not poll. |
+| Continue or steer (`SendMessage`) | `subagent({ action: "steer", id, message })` while running. Use `action: "resume"` for a completed or paused child and keep the new run ID. |
+| Inspect a run | `subagent({ action: "status", id })`. Use `action: "list"` for available roles, not running children. |
+| Stop a child | `subagent({ action: "stop", id })`. A stopped run cannot resume. |
 | Track tasks (the todolist; `TaskCreate` / `TaskUpdate`, or `TodoWrite` on Claude Code) | Pi has no task-tracking tool. Keep the `todo.md` checklist poteto-mode describes for that case. |
 | Ask the human a fixed-choice question (`AskUserQuestion`) | `ask_user_question`, same shape. Without an interactive UI (print or JSON mode), and in a child agent, it returns an error, so ask in plain text. When the Pi override sheet has `pi ask tool: off`, another extension provides `ask_user_question` and its behavior is that extension's; if the session declares no such tool, ask in plain text. |
 | Schedule a self-paced re-invocation (`ScheduleWakeup`) | `schedule_wakeup`, same shape. A due wakeup stays pending until the session is idle, including during manual compaction. `noop: true` only labels the wakeup, which is still scheduled, and `stop: true` cancels the pending wakeup and needs no other field. The prompt arrives as a `pstack-wakeup` custom message, not a user message, so a permission check does not read it as the user's request. A `/skill:` or prompt-template prompt arrives expanded, as Pi expands one the user types. A `/loop` prompt runs the loop, and what the loop sends also arrives as custom messages. Any other command, an extension's included, arrives as plain text and does not run. In print and JSON mode, and in a child agent, scheduling returns an error, because Pi exits when the run ends and the wakeup could never fire. After a `/loop` command ends or replaces the loop during a run, that run is refused every wakeup until it settles, whatever the prompt, and Pi tells the user. No other wakeup is refused. |
 | Read this workspace's session transcripts (Claude Code's `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects/<encoded-cwd>/`) | Pi sessions live in `~/.pi/agent/sessions/--<cwd>--/` (under `$PI_CODING_AGENT_DIR` when set), where `<cwd>` is the working directory without its leading `/` and with each `/` as `-`. Subagent sessions the extension started live in `<agent dir>/pstack/<parent session id>/agents/`. Each file opens with a `session` header line; every later line is an entry with an `id` and a `parentId`, and a message entry is `type: "message"` with `message.role` `user`, `assistant`, or `toolResult`. A session keeps abandoned branches in the same file, so follow `parentId` back from the last entry for the conversation that happened. The same privacy rule applies: read only this workspace's directory, never a glob across `sessions/`. |
 
-`agent`, `send_message`, `list_agents`, `stop_agent`, `ask_user_question`, and `schedule_wakeup` come from the pstack Pi extension, which `pi install` of the pstack package loads. A skills-only setup has none of them, and the fan-out skills (`interrogate`, `why`, `how`, `arena`, `reflect`) degrade to a single sequential pass. A required independent review does not degrade. It stays blocked, as poteto-mode's [Subagents](../SKILL.md#subagents) section says.
-
 ## Subagent policy
 
-poteto-mode's Subagents section applies on Pi through the `agent` tool:
+Follow [poteto-mode's delegation rules](../SKILL.md#subagents) and the installed `pi-subagents` skill. If only `subagents_enable` is visible, call it first. Use the same launcher for the whole run, including follow-ups. Report a failed launch or missing required role. Do not retry through a different launcher or substitute a generic reviewer. Without a suitable launcher, only exploratory work may run sequentially. Required independent reviews stay blocked.
+
+The Pi package exposes the same four agent prompts under these names. Translate only the `pstack:` prefix when passing `agent` to `subagent`.
+
+| pstack `subagent_type` | pi-subagents `agent` |
+|---|---|
+| `pstack:poteto-agent` | `pstack.poteto-agent` |
+| `pstack:comment-sicko` | `pstack.comment-sicko` |
+| `pstack:thermo-nuclear-review-subagent` | `pstack.thermo-nuclear-review-subagent` |
+| `pstack:thermo-nuclear-code-quality-review-subagent` | `pstack.thermo-nuclear-code-quality-review-subagent` |
+
+- Pass the original brief as `task`, including the required first line about `worker.md`, absolute skill paths, scope, evidence, and output rules. Use fresh context for independent reviews. Keep the parent responsible for acceptance.
+- Resolve the role's model using the override sheet and [model names](#model-names). Check `subagent({ action: "models" })` for exact IDs. Pass `model: "provider/id:medium"` for `provider/id @medium`, not a family alias or separate `effort`. For parent inheritance, omit `model` unless an explicit effort requires the parent's exact ID and suffix.
+- Map `isolation: "worktree"` to `worktree: true`. Keep one writer per checkout. Preserve read-only restrictions with a tool allowlist that excludes `edit` and `write`, and forbid changes through `bash` in the brief. Use `worker` for general-purpose work and `scout` for read-only exploration, never in place of a named pstack role.
+
+### Pstack launcher fallback
+
+If pi-subagents is absent or the task requires a pstack-only host or agent, use pstack's `agent` when enabled. Dispatch parallel calls together with `run_in_background: true`. Use `send_message`, `list_agents` (or `/pstack-agents`), and `stop_agent` for those runs. The following details apply only to this launcher:
 
 - `subagent_type` takes the same values. `pstack:poteto-agent`, `pstack:comment-sicko`, `pstack:thermo-nuclear-review-subagent`, and `pstack:thermo-nuclear-code-quality-review-subagent` resolve to the plugin's agent files. A `.md` file in `pstack-agents` in the Pi agent directory adds a type under its file name with no `pstack:` prefix, as a Claude Code user agent has no plugin prefix, and the body after the frontmatter is the child's system prompt. Its `tools:`, `disallowedTools:`, and `isolation:` fields are ignored, so pass `readonly: true` or `isolation: "worktree"` on the `agent` call instead. A hidden file, a file whose name has a colon, and one that cannot be read are skipped. The extension reads the frontmatter as YAML, and a repeated key keeps its last value, as in Claude Code. When the YAML does not parse, it retries as Claude Code 2.1.310 does, reading an unquoted top-level value that holds YAML syntax, such as `description: Use for a: b`, as text and turning leading tabs into spaces. It skips a user file whose frontmatter still does not parse. A user file never replaces a type, so `poteto-agent.md` there adds `poteto-agent` and leaves `pstack:poteto-agent` alone. The extension does not read Pi's `agents` folder, whose files other subagent extensions write with their own frontmatter. `general-purpose`, or no `subagent_type`, runs a child with no agent file. Claude Code's built-in types such as `Explore` and `Plan` do not exist on Pi, so use `general-purpose` and put the constraint in the prompt. An unknown type errors and lists the valid ones. The `agent` tool's `subagent_type` description lists each type the session starts with and what it is for, from each agent file's `description:`, the user's files included.
 - `readonly: true`, which the `how` subagent sets, runs the child without the `edit` and `write` tools, except a T3 agent, which is only told in its first message that it is read-only. It keeps `bash`, so a reviewer can still run `git diff`; say in the prompt that it must not change files.
@@ -55,7 +70,7 @@ poteto-mode's Subagents section applies on Pi through the `agent` tool:
 
 When a delegated task calls for Hydrogen or Neon and the local `agy` profiles are installed, select the model and effort by **agent name**. Use the `pi-subagents` `subagent` tool, not pstack's `agent` tool. If only `subagents_enable` is visible, call it first. Omit `model` and `effort` overrides.
 
-Always pass `async: true` on the `subagent` call that launches `agy`. The external CLI runner rejects `async: false`. If you delegate through `pstack:poteto-agent`, put this instruction in its brief: “Launch the `agy` profile with `async: true` and report its result when the completion notice arrives.” The outer `agent` call may run in the foreground; do not copy that setting to the inner call.
+Launch `agy` profiles directly with `async: true`. The external CLI runner rejects `async: false`. Do not ask `poteto-agent` to launch another child.
 
 | Effort | Hydrogen | Neon |
 |---|---|---|
@@ -71,7 +86,7 @@ subagent({ agent: "agy-neon-high", task: "Review the staged diff without editing
 
 ## Model names
 
-Skills name models by the Claude aliases in their Models sections. On Pi, pass the alias as the `agent` tool's `model`. The table lists the catalog-compatible defaults for the provider the session's current model comes from. Other providers use the `anthropic` column. A provider the table does not list keeps its own name when it serves the same model IDs as the `anthropic` column, as a bridge to Claude does: with `claude-bridge/claude-sonnet-5-5` as the session model, `sonnet` resolves to `claude-bridge/claude-sonnet-5-5`, and an alias the provider lacks falls back to the `anthropic` ID.
+Skills name models by the Claude aliases in their Models sections. Resolve aliases before calling `subagent`. Only the fallback `agent` tool accepts the alias directly. The table lists the catalog-compatible defaults for the provider the session's current model comes from. Other providers use the `anthropic` column. A provider the table does not list keeps its own name when it serves the same model IDs as the `anthropic` column, as a bridge to Claude does: with `claude-bridge/claude-sonnet-5-5` as the session model, `sonnet` resolves to `claude-bridge/claude-sonnet-5-5`, and an alias the provider lacks falls back to the `anthropic` ID.
 
 | Alias | `anthropic` | `openai` | `openai-codex` |
 | --- | --- | --- | --- |
@@ -112,23 +127,23 @@ No skill file carries a Pi line. poteto-mode's Platform Adaptation section point
 | Skill | On Pi |
 |-------|-------|
 | `poteto-mode` | The todolist falls back to `todo.md`, and the Subagents defaults map through Subagent policy above. The Eval and Session pickup playbooks read transcripts from the Pi sessions directory (see Tool actions). |
-| `interrogate` | Adversaries dispatch through `agent` with the same `subagent_type` and `model` (see Subagent policy). Keep the panel on distinct models (see Model names). |
+| `interrogate` | Keep the adversaries' roles and panel diversity (see Subagent policy and Model names). |
 | `recall` | Search the Pi sessions directory for this workspace (see Tool actions). Do not list or read `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects/`: it holds Claude Code transcripts, not this session's history. Match on `type: "message"` entries and their `message.role`. |
 | `show-me-your-work` | Check the log against this run's Pi session file (see Tool actions), not a Claude Code transcript. |
 | `setup-pstack` | The Pi sheet is `pstack-models.md` in the Pi agent directory, or a project's committed `.claude/pstack-models.md` (see Session routing), and the extension loads it, so no include line is needed. List models with `pi --list-models`. For a family whose model is not listed, offer a `pi models:` line (see Model names). The role rows and the five effort levels are identical. The `session hook` line applies on Pi too, where `off` stops the extension adding the mandate. When the user runs another Pi extension that registers `ask_user_question`, add `pi ask tool: off`, so the pstack extension leaves that tool name to it; Pi refuses to start while two extensions register the same name. When the user delegates through another Pi subagent extension, such as `pi-subagents`, add `pi agent tools: off`. The pstack extension then registers none of `agent`, `send_message`, `list_agents`, `stop_agent`, and `/pstack-agents`, so the model sees one set of delegation tools. When the user runs Pi inside herdr-core and wants to watch agents, add `pi agent host: hc`; inside T3 Code, add `pi agent host: t3`. In an Orca terminal, add `pi agent host: orca`. In a Rex terminal, add `pi agent host: rex`. When the session runs on `anthropic`, tell the user that Pi bills Claude per token as extra usage and that each multi-model panel multiplies that cost. |
-| `no-comments` | `pstack:comment-sicko` resolves through `agent` as written. Pass it the scope, not a request to run `/no-comments`, and run it without `isolation: "worktree"`, because a worktree starts from `HEAD` and lacks the scope's uncommitted changes. |
-| `teach` | Running `how` and `why` in parallel maps to two background `agent` calls. Pi has no image generation tool, so draw with Mermaid or plain text. |
+| `no-comments` | Pass `pstack:comment-sicko` the scope, not a request to run `/no-comments`, and run it without `isolation: "worktree"`, because a worktree starts from `HEAD` and lacks the scope's uncommitted changes. |
+| `teach` | Run `how` and `why` as parallel tasks. Pi has no image generation tool, so draw with Mermaid or plain text. |
 | `create-verification-skill` | The generated skill lands under `.claude/skills/verify/` on Claude Code. Write it where Pi discovers project skills, `.pi/skills/verify/` or `.agents/skills/verify/`, instead. The app-driving harness is platform-neutral. |
-| `maintain-verification-skill` | The parallel per-feature source readers map to background `agent` calls. The project-local skill lives under `.pi/skills/` or `.agents/skills/`, not `.claude/skills/`. |
+| `maintain-verification-skill` | Run the per-feature source readers as parallel tasks. The project-local skill lives under `.pi/skills/` or `.agents/skills/`, not `.claude/skills/`. |
 | `create-formal-verification-skill` | Write the generated skill where Pi discovers project skills, `.pi/skills/<area>/` or `.agents/skills/<area>/`, named for the area it verifies. The verifier and its run command are platform-neutral. |
 | `maintain-formal-verification-skill` | Project skills, the formal verification skill among them, live under `.pi/skills/` or `.agents/skills/`. |
 | `babysit` | `loop` and `AskUserQuestion` resolve through the tables above. |
 | `automate-me` | `plugin-dev:skill-development` resolves through the skills table above. The workspace's transcripts are its Pi sessions directory (see Tool actions). Pi does not discover `.claude/skills/`, so write the mode skill to `.pi/skills/<handle>-mode/SKILL.md` or `.agents/skills/<handle>-mode/SKILL.md` instead. |
-| `architect` | Sketches 2 competing shapes in one turn on the lead model; only an explicitly approved Tier 3 one-way door invokes 2-arm **arena** through `agent`. |
-| `arena` | The parallel candidates and the cross-judge are background `agent` calls on the configured aliases (see Model names). |
-| `how` | The one read-only subagent is an `agent` call, and `readonly` applies as written (see Subagent policy). |
+| `architect` | Sketches 2 competing shapes in one turn on the lead model; only an explicitly approved Tier 3 one-way door invokes 2-arm **arena**. |
+| `arena` | Use the configured models for the parallel candidates and the subsequent cross-judge (see Model names). |
+| `how` | Keep the single child read-only (see Subagent policy). |
 | `reflect` | The transcript finder reads Pi sessions too. Pass it this workspace's Pi sessions directory (see Tool actions) in place of Claude Code's projects directory. It follows the session's active branch to its opening prompt. Skill files load from the Pi package directory that `pi list` shows, not `${CLAUDE_CODE_PLUGIN_CACHE_DIR:-${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins}/`, so treat reads under that directory as plugin skill reads. For a pstack skill, never edit the installed package in that directory. Pi does not discover `.claude/skills/` or Claude Code's personal skills folder, so before approval show the destination in Pi's skill folders, and after approval copy the skill folder there: `.pi/skills/<skill>/` for a project copy, or `<skill>/` in the Pi agent directory's `skills/` folder for a personal one. That folder is `$PI_CODING_AGENT_DIR/skills/` when `PI_CODING_AGENT_DIR` is set, and `~/.pi/agent/skills/` otherwise. Pi loads `.pi/skills/` only in a trusted project. Edit a project or personal skill where it already lives. Pi names a package skill by its bare name, and on a name collision keeps the project skill over the personal one and the personal one over the package's, with a warning. So the edited copy is not a separate skill beside the package's copy, as the skill says for Claude Code: it replaces the package's copy in Pi's skill list and for `/skill:<skill>`. A read of the package file by path, such as the extension's note for a skill with `paths:`, still opens the package's copy. |
-| `swarm` | Each worker is a background `agent` call on the configured alias. Give each writing worker `isolation: "worktree"` or its own output directory (see Subagent policy above). |
+| `swarm` | Use the configured worker model. Isolate concurrent writers in separate worktrees (see Subagent policy). |
 | `why` | List MCP servers from the tools Pi exposes to the session or `pi mcp list`, not from `.mcp.json` or `claude mcp list`. |
 
 ## Vendored scripts
