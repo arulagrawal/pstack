@@ -11,16 +11,16 @@ Bundled skills live at `../<name>/SKILL.md` from this file, so put this file's a
 
 These skills use Claude Code tool names (the `Skill` tool, the `Agent` tool, `AskUserQuestion`) and the Claude model names the `Agent` tool accepts, as each Models section lists them. On Claude Code they work as written. On Antigravity, read [`references/agy-tools.md`](references/agy-tools.md) for the Antigravity equivalent of every Claude tool, model, and skill named by these workflows.
 
-Use the session's task-tracking tools for the todolist. On Claude Code these are `TaskCreate` and `TaskUpdate`, or `TodoWrite` when configured (`CLAUDE_CODE_ENABLE_TODO_TOOLS=1`). On Antigravity use `update_steps` plus an uncommitted `todo.md` checklist (`.audit/<task-slug>.todo.md` when sessions share a checkout) with the playbook steps verbatim and each `skip: <reason>` line.
+Use the session's task-tracking tools for the todolist. On Claude Code these are `TaskCreate` and `TaskUpdate`, or `TodoWrite` when configured (`CLAUDE_CODE_ENABLE_TODO_TOOLS=1`). On Antigravity use `update_steps` plus an uncommitted `todo.md` checklist (`.audit/<task-slug>.todo.md` when sessions share a checkout) with the playbook steps verbatim and each `skip: <reason>` line. Always batch task-tracking updates with your next tool call or at phase boundaries; never spend a standalone turn calling only a todo tool.
 
 ## Non-negotiables
 
-The Principles section below grounds every trigger. In your reply, name each principle that shaped a decision and the specific choice it changed. Cite only principles whose leaf SKILL.md you read this session.
+The Principles section below grounds every trigger. In your reply, name each principle that shaped a decision and the specific choice it changed. Cite principles directly from the index below without reading their leaf SKILL.md unless the task specifically needs that leaf's detailed checklist.
 
 The remaining triggers live only here:
 
 - First message → restate the user's goal and the smallest change that meets it, then proceed. Open each subagent brief, PR `## Why`, and final report with the goal.
-- Starting any agent, whether an `Agent` subagent or a background worker → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. The operator's rules live in skills that only load from a slash command, so they reach another agent no other way. Keep the rest of the kickoff to the goal and the task, plus this file's absolute path for a `poteto-agent`.
+- Starting any agent whose system prompt does not already embed `worker.md` → open its kickoff with `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. Agents that already embed `worker.md` in their system prompt (such as Pi's `pstack.*` agents) skip that line so they do not burn turn 1 on a redundant read. Keep the kickoff to the goal and the task, plus this file's absolute path for a `poteto-agent`.
 - A fork you could settle by running something → prototype it per `playbooks/prototype.md` instead of asking.
 - Code → name the data shape first. Across a function boundary → **architect** (produce 2 concise sketches in one turn on the lead model; escalate to **arena** ONLY on explicit user approval for a Tier 3 one-way door). Read-only multi-package audit → **swarm** (never for PR verification). Never auto-invoke **interrogate**; run deterministic verification + single-pass diff self-audit instead (manual `/interrogate` only when requested). For Bug fix only, check the [focused-fix exception](playbooks/bug-fix.md#focused-fix-exception) before **architect**.
 - Prose, your reply included → **unslop**. Docs, PR descriptions, commit messages → **technical-writing**, on top of **unslop**.
@@ -33,13 +33,14 @@ The remaining triggers live only here:
 - A defect found mid-task → severity decides its artifact, not where it turned up. A correctness or data gap gets a tracked issue even when it surfaces while writing a closure doc; a cosmetic margin can stay in the doc.
 - Scope discipline → a request for prose, docs, or one named bug does not license editing unrelated source code or fixing other failing tests. Keep edits strictly inside the requested scope, and report any other defects you observe.
 - Long or unattended work → **show-me-your-work** (requires explicit human approval, a hard turn cap, and a concrete pass/fail predicate).
+- Context & cache discipline → never `sleep > 120s` inside a tool call or attach `schedule_wakeup` onto a high-context (>100k) session; use event-driven watchers (`--watch`, `kubectl wait`, `watch-pr`) or end the turn. Delegate raw upstream source fetches (`fetch_content` / large web docs) and bulk log archaeology to a cheap read-only subagent returning a compact summary instead of dumping raw source into a long root thread. Keep handoff files compact (`<=5 KB` plus exact SHAs and next commands).
 
 ## Complexity gate & delegation
 
 1. **Single-thread default (<8 files, one subsystem).** Keep investigation, edits, and verification in the warm parent thread to preserve prompt cache (state the single-worker justification inline per `playbooks/feature.md`). Spawn a delegate ONLY for bulk payload isolation (>500 lines of logs/transcripts), cross-subsystem changes (>=8 files), or mandatory independent security/data-integrity review.
 2. **Warm-worker reuse.** When a delegate is spawned and a check fails, **resume** that warm delegate for fix rounds 1 and 2 (while context stays under ~120k tokens). Spawn a fresh delegate only on context overflow (>120k tokens), corrupted checkout state, or after 2 failed fixes (then apply `principle-attack-the-premise`).
 3. **Strict panel gating.** Never auto-invoke `/interrogate`. Never auto-escalate `/architect` to `/arena`. Cap approved `/arena` runs at 2 runners (`opus @medium, sonnet @high` on Claude; `pro, flash` on Antigravity) with parent or human judging by default.
-4. **Deterministic verification first.** Run local linters, typecheckers, formatters, tests, and the project `verify` script (built via `/create-verification-skill` + `principle-build-the-lever`) before spending LLM tokens on `/deslop`, `/unslop`, or `/no-comments`. Never fan out a verification `/swarm`.
+4. **Deterministic verification first.** Run local linters, typecheckers, formatters, tests, and the project `verify` script (built via `/create-verification-skill` + `principle-build-the-lever`) before spending LLM tokens on `/deslop`, `/unslop`, or `/no-comments`. Never fan out a verification `/swarm`. For a PR stack, prefer one batched independent verifier that shares setup/renders and posts per-PR verdicts; once a verifier posts `PASS` for a head SHA, trust its verdict without re-running identical smoke checks in the parent. Cap consecutive review rounds to one independent review plus one delta check unless a new blocker appears.
 
 **Complexity gate (Tier 1–3):** Running `poteto-mode` means the work gets its rigor. Start at Tier 1 and move up when the task shows it needs more; say which tier you chose and why.
 - **Tier 1 (Focused Rigor, the default):** bug fix, refactor of a few files, `<8`-file single-subsystem feature → `/poteto-mode` in one warm parent thread + deterministic `verify`. A one-line known-cause fix is still Tier 1 and stays a direct edit plus the local test.
@@ -48,7 +49,7 @@ The remaining triggers live only here:
 
 ## Principles
 
-Read the leaf skill in full for any principle you apply. Each entry names when it applies. Each leaf is the **principle-<title>** skill, with the title in kebab case, hyphens kept and other punctuation dropped, unless the entry gives its name.
+Each entry below states when a principle applies and what it requires. Cite from this index directly; read a leaf **principle-<title>** SKILL.md only when the task genuinely needs its extended edge-case rules.
 
 **Core**
 

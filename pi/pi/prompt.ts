@@ -16,12 +16,12 @@ const TOOLS_SECTION = "pstack-pi-tools";
 // opt-in mode such as `--poteto`).
 export const SESSION_HOOK_EVENT = "pstack:session-hook";
 
-// pstack skills name Claude Code tools and models. A session with the hook off,
-// a child agent, or a skill invoked directly may never see the pointer in
-// poteto-mode/SKILL.md, so every session gets it here.
+// pstack skills name Claude Code tools and models. Give the core mapping inline so
+// sessions do not have to read a large reference file on turn 1; point to pi-tools.md
+// only when an unmapped tool, fallback host, or skill-specific note is needed.
 function piToolsNote(pluginRoot: string): string {
   const file = join(pluginRoot, "skills", "poteto-mode", "references", "pi-tools.md");
-  return `pstack skills are written for Claude Code. When one names a Claude Code tool (Agent, Skill, AskUserQuestion, Bash), a bundled skill, or a Claude model, read ${file} for the Pi equivalent before following it.`;
+  return `pstack skills use Claude Code names. Core Pi equivalents: Agent -> subagent({ agent, task, async: true }) (pstack:<role> -> pstack.<role>; agy profiles by name), AskUserQuestion -> ask_user_question, ScheduleWakeup -> schedule_wakeup, TodoWrite -> todo (always batch with real tool calls; never spend a standalone turn on todo). Read ${file} only if you need an unmapped tool, model alias, or fallback host.`;
 }
 // Claude Code's system prompt, word for word but for its function_calls block.
 // pstack skills that say "one message, N Agent calls" rely on it.
@@ -52,16 +52,25 @@ export function registerPromptSections(pi: ExtensionAPI, settings: Settings): vo
   const mandateFile = join(settings.pluginRoot, "hooks", "session-start-context.md");
   const addSections: ExtensionHandler<BeforeAgentStartEvent, BeforeAgentStartEventResult> = (event, ctx) => {
     const sheet = readSheet(settings.agentDir, ctx.cwd);
-    const sections: Record<string, string> = {
-      [PARALLEL_SECTION]: PARALLEL_CALLS,
-      [TOOLS_SECTION]: piToolsNote(settings.pluginRoot),
-    };
-    if (settings.depth === 0 && hookEnabled && (hookForced || !sheet?.hookOff)) sections[MANDATE_SECTION] = piMandate(settings.pluginRoot, readFileSync(mandateFile, "utf8"));
-    if (sheet) sections[SHEET_SECTION] = sheet.text;
+    const ordered: Array<[string, string]> = [
+      [PARALLEL_SECTION, PARALLEL_CALLS],
+      [TOOLS_SECTION, piToolsNote(settings.pluginRoot)],
+    ];
+    if (settings.depth === 0 && hookEnabled && (hookForced || !sheet?.hookOff)) {
+      ordered.push([MANDATE_SECTION, piMandate(settings.pluginRoot, readFileSync(mandateFile, "utf8"))]);
+    }
+    if (sheet) ordered.push([SHEET_SECTION, sheet.text]);
     // omo, a Pi fork, has no sections map; there they join the turn's system prompt.
     const target = event.systemPromptOptions.sections;
-    if (!target) return { systemPrompt: [event.systemPrompt, ...Object.values(sections)].join("\n\n") };
-    Object.assign(target, sections);
+    if (!target) return { systemPrompt: [event.systemPrompt, ...ordered.map(([, value]) => value)].join("\n\n") };
+    // Re-insert pstack sections in a deterministic fixed order so prompt-cache
+    // prefix checks (e.g. pi-cached-compaction) see identical ordering across turns.
+    for (const key of [PARALLEL_SECTION, TOOLS_SECTION, MANDATE_SECTION, SHEET_SECTION]) {
+      delete target[key];
+    }
+    for (const [key, value] of ordered) {
+      target[key] = value;
+    }
   };
   // omo composes the next turn's system prompt before it has a prompt, as a
   // preview, and calls only handlers registered previewSafe for it; while one

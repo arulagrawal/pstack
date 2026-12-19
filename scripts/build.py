@@ -321,7 +321,7 @@ def build_claude(out: Path, models: dict) -> None:
     shutil.copytree(REPO / "shared" / "skills", skills_dir)
     stamp_portable_assets(skills_dir)
 
-    for unneeded in ("agy-tools.md", "pi-tools.md"):
+    for unneeded in ("agy-tools.md", "pi-tools.md", "pi-tools-reference.md"):
         p = skills_dir / "poteto-mode" / "references" / unneeded
         if p.exists():
             p.unlink()
@@ -420,9 +420,10 @@ def build_antigravity(out: Path, models: dict) -> None:
     shutil.copytree(REPO / "shared" / "skills", skills_dir)
     stamp_portable_assets(skills_dir)
 
-    pi_tools = skills_dir / "poteto-mode" / "references" / "pi-tools.md"
-    if pi_tools.exists():
-        pi_tools.unlink()
+    for unneeded in ("pi-tools.md", "pi-tools-reference.md"):
+        pi_tools = skills_dir / "poteto-mode" / "references" / unneeded
+        if pi_tools.exists():
+            pi_tools.unlink()
 
     (skills_dir / "poteto-mode" / "references" / "active-models.md").write_text(
         render_agy_sheet(models, models["defaultTier"])
@@ -488,14 +489,26 @@ def build_pi(out: Path, models: dict) -> None:
     # Extension sources, agents, opt-in session-start mandate, LICENSE
     shutil.copytree(REPO / "shared" / "pi", pi_dir / "pi")
     shutil.copytree(REPO / "shared" / "agents", pi_dir / "agents")
+    worker_rules = (REPO / "shared" / "skills" / "poteto-mode" / "worker.md").read_text().strip()
+    reviewer_agents = {
+        "comment-sicko.md",
+        "thermo-nuclear-review-subagent.md",
+        "thermo-nuclear-code-quality-review-subagent.md",
+    }
     for agent in (pi_dir / "agents").glob("*.md"):
-        agent.write_text(agent.read_text().replace("---\n", """---
-package: pstack
-systemPromptMode: append
-inheritProjectContext: true
-inheritGlobalContext: true
-inheritSkills: true
-""", 1))
+        is_reviewer = agent.name in reviewer_agents
+        inherit_project = "false" if agent.name == "comment-sicko.md" else "true"
+        inherit_skills = "false" if is_reviewer else "true"
+        header = (
+            "---\n"
+            "package: pstack\n"
+            "systemPromptMode: append\n"
+            f"inheritProjectContext: {inherit_project}\n"
+            "inheritGlobalContext: true\n"
+            f"inheritSkills: {inherit_skills}\n"
+        )
+        body = agent.read_text().replace("---\n", header, 1).rstrip()
+        agent.write_text(f"{body}\n\n## Operator worker rules\n\n{worker_rules}\n")
     hooks_dir = pi_dir / "hooks"
     hooks_dir.mkdir(parents=True, exist_ok=True)
     shutil.copy2(
@@ -538,11 +551,11 @@ inheritSkills: true
     pm_text = pm_path.read_text()
     pm_text = pm_text.replace(
         " On Antigravity, read [`references/agy-tools.md`](references/agy-tools.md) for the Antigravity equivalent of every Claude tool, model, and skill named by these workflows.",
-        " On Pi, read [`references/pi-tools.md`](references/pi-tools.md) for the Pi equivalent of every Claude tool, model, and skill named by these workflows.",
+        " On Pi, the core tool mapping is injected in your system prompt; read [`references/pi-tools.md`](references/pi-tools.md) only when you need an unmapped tool, model alias, or fallback host.",
     )
     pm_text = pm_text.replace(
         " On Antigravity use `update_steps` plus an uncommitted `todo.md` checklist (`.audit/<task-slug>.todo.md` when sessions share a checkout) with the playbook steps verbatim and each `skip: <reason>` line.",
-        " On Pi, keep an uncommitted `todo.md` checklist (`.audit/<task-slug>.todo.md` when sessions share a checkout) with the playbook steps verbatim and each `skip: <reason>` line.",
+        " On Pi, use the `todo` tool when enabled (or an uncommitted `todo.md` checklist / `.audit/<task-slug>.todo.md` when sessions share a checkout) with the playbook steps verbatim and each `skip: <reason>` line.",
     )
     pm_path.write_text(pm_text)
 

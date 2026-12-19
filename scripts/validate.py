@@ -203,8 +203,9 @@ def check_antigravity_guards() -> None:
         if "On Antigravity, read the [platform mapping]" in md.read_text():
             fail(f"claude/skills/{md.relative_to(REPO / 'claude' / 'skills')} still has Antigravity preamble")
     for harness in ("claude", "antigravity"):
-        if (REPO / harness / "skills" / "poteto-mode" / "references" / "pi-tools.md").exists():
-            fail(f"{harness}/skills/poteto-mode/references/pi-tools.md should not exist")
+        for pi_ref in ("pi-tools.md", "pi-tools-reference.md"):
+            if (REPO / harness / "skills" / "poteto-mode" / "references" / pi_ref).exists():
+                fail(f"{harness}/skills/poteto-mode/references/{pi_ref} should not exist")
     print("ok: Antigravity guards pass (no agents/, no always-on rules/, active-models.md present, Claude skills preamble-free)")
 
 
